@@ -301,17 +301,52 @@ async function refreshExport() {
     status.textContent = 'Preview unavailable. Change a setting to try again.';
   }
 }
-async function save(s = state) {
-  let name = prompt('Name your creation', 'My Peepol');
-  if (!name) return;
-  try {
-    await store('readwrite', (o) =>
-      o.put({ id: crypto.randomUUID(), name, state: structuredClone(s), type: 'character' })
-    );
-    notice('Creation saved');
-  } catch {
-    notice('Unable to save locally');
-  }
+function save(s = state) {
+  const dialog = $('#saveDialog');
+  const form = $('#saveForm');
+  const input = $('#saveName');
+  const status = $('#saveStatus');
+  const preview = $('#savePreview');
+  const submit = form.querySelector('[type="submit"]');
+  const close = dialog.querySelector('.export-close');
+  const snapshot = structuredClone(s);
+  form.reset();
+  status.textContent = '';
+  preview.hidden = true;
+  const submitSet = async (event) => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const name = input.value.trim();
+    if (!name) {
+      status.textContent = 'Enter a name for your set.';
+      input.focus();
+      return;
+    }
+    submit.disabled = close.disabled = true;
+    status.textContent = 'Saving…';
+    try {
+      await store('readwrite', (o) =>
+        o.put({ id: crypto.randomUUID(), name, state: snapshot, type: 'character' })
+      );
+      dialog.close();
+      notice('Creation saved');
+      if (page === 'collections') await collections();
+    } catch {
+      status.textContent = 'Could not save in this browser. Try again.';
+    } finally {
+      submit.disabled = close.disabled = false;
+    }
+  };
+  form.onsubmit = submitSet;
+  dialog.oncancel = (event) => { if (submit.disabled) event.preventDefault(); };
+  dialog.showModal();
+  compose(snapshot).then((image) => {
+    if (!dialog.open || form.onsubmit !== submitSet) return;
+    preview.width = 207;
+    preview.height = 324;
+    preview.getContext('2d').drawImage(image, 0, 0, preview.width, preview.height);
+    preview.hidden = false;
+  }).catch(() => {});
 }
 const poseNumber = () => find(state.body).pose;
 function tile(a) {

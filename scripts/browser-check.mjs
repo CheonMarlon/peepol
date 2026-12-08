@@ -212,12 +212,25 @@ try {
     assert.deepEqual(await page.evaluate(() => window.exportFrame), [512, 512, 255]);
   }
   await exportModal.getByRole('button', { name: 'Close export preview' }).click();
-  page.once('dialog', (d) => d.accept('Sitting, lighter eyes'));
-  await page.locator('[data-action=save]').click();
+  const saveSet = page.locator('[data-action=save]');
+  const saveModal = page.getByRole('dialog', { name: 'Save your Peepol' });
+  await saveSet.click();
+  await saveModal.getByRole('img', { name: 'Paper doll to save' }).waitFor();
+  await page.keyboard.press('Escape');
+  await saveModal.waitFor({ state: 'hidden' });
+  assert(await saveSet.evaluate((el) => el === document.activeElement));
+  await saveSet.click();
+  await saveModal.getByLabel('Set name').fill('Sitting, lighter eyes');
+  await saveModal.getByLabel('Set name').press('Enter');
   await wait(() => document.querySelector('#notice').textContent === 'Creation saved');
   await go('collections');
   await wait(() => document.querySelector('#saved canvas'));
-  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  const original = page.locator('#saved article').filter({ hasText: 'Sitting, lighter eyes' });
+  await original.getByRole('button', { name: 'Duplicate', exact: true }).click();
+  await saveModal.getByLabel('Set name').fill('Sitting copy');
+  await saveModal.getByRole('button', { name: 'Save Set' }).click();
+  await page.getByRole('heading', { name: 'Sitting copy' }).waitFor();
+  await original.getByRole('button', { name: 'Edit', exact: true }).click();
   await wait(() => document.querySelector('.stage.painted'));
   assert.equal((await savedState()).eyeContrast, 'lighter');
   await go('showcase');

@@ -1230,8 +1230,39 @@ dialog::backdrop {
   margin: 0 44px 0 0;
   font: 700 clamp(26px, 4.5vw, 40px)/1.15 Kalam, cursive;
 }
-#exportIntro {
+#exportIntro,
+#saveIntro {
   margin: 7px 0 18px;
+}
+.save-dialog {
+  width: min(540px, calc(100% - 24px));
+}
+.save-layout {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.65fr) minmax(0, 1fr);
+  gap: clamp(12px, 4vw, 24px);
+  align-items: center;
+}
+.save-layout .export-mat {
+  height: clamp(140px, 32dvh, 224px);
+}
+.save-fields label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 800;
+}
+.save-fields input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #ba9479;
+  border-radius: 8px;
+  background: #fff5e9;
+  font: inherit;
+}
+#saveStatus {
+  margin: 6px 0 0;
+  font-size: 14px;
 }
 .export-close {
   position: absolute;

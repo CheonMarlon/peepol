@@ -38,6 +38,17 @@
     <div id="pageContent"><p class="loading-copy" role="status">Opening your saved pieces…</p></div>
     <noscript><p class="loading-copy">Enable JavaScript to use this part of Peepol.</p></noscript>
   </main>
+  <dialog class="export-dialog save-dialog" id="saveDialog" aria-labelledby="saveTitle" aria-describedby="saveIntro">
+    <form method="dialog"><button class="export-close" aria-label="Close save dialog"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+    <h2 id="saveTitle">Save your Peepol</h2>
+    <p id="saveIntro">Give your set a name to find it later in Saved Collections on this browser.</p>
+    <form id="saveForm" class="save-layout">
+      <div class="export-preview"><div class="export-mat"><canvas id="savePreview" role="img" aria-label="Paper doll to save" hidden></canvas></div></div>
+      <div class="save-fields"><label for="saveName">Set name</label><input id="saveName" placeholder="My Peepol" required autofocus>
+        <p id="saveStatus" role="status"></p>
+        <button class="primary export-confirm" type="submit"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M6 3h12v18l-6-4-6 4Z"/></svg> Save Set</button></div>
+    </form>
+  </dialog>
   <footer><div><strong>Peepol.</strong><span>Designed by Jaynie Claire Q. Correa</span></div><div class="footer-links"><a href="components.html">Components</a><a href="backgrounds.html">Backdrops</a><a href="showcase.html">Design preview</a><a href="license.html">Artwork licensing</a></div></footer>
   <div id="notice" role="status"></div>
   <script type="module" src="js/main.js"></script>

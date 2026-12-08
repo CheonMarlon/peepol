@@ -133,7 +133,7 @@ const worktable = (home) => `<section class="hero" aria-label="Paper doll workta
     <div class="tools zoom" inert>${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}${tool('fit', 'Fit to canvas')}</div>
   </div><div class="bar tone-bar" id="tones" inert>${toneSwatches(1, base.id)}</div></div>
   <div class="wardrobe-column" inert><section class="panel" aria-label="Wardrobe"><div class="tabs" id="tabs">${wardrobeTabs}</div><div id="wardrobeControls"><div class="filters" id="filters">${wardrobeFilters}</div><label class="eye-control" hidden>Eye contrast <select id="eyeContrast"><option value="auto">Auto</option><option value="force-original">Original</option><option value="lighter">Lighter</option></select></label><p class="fit-note" id="fitNote" hidden></p></div><div class="tiles" id="tiles">${initialTiles}</div></section>
-    <div class="bar export-bar"><button class="primary" data-action="open-export" aria-haspopup="dialog">${icon('download')} <span id="exportLabel">Download PNG</span></button><button class="save-button" data-action="save">${icon('save')} Save Set</button></div>
+    <div class="bar export-bar"><button class="primary" data-action="open-export" aria-haspopup="dialog">${icon('download')} <span id="exportLabel">Download PNG</span></button><button class="save-button" data-action="save" aria-haspopup="dialog">${icon('save')} Save Set</button></div>
   </div>
   <dialog id="exportDialog" class="export-dialog" aria-labelledby="exportTitle" aria-describedby="exportIntro">
     <form method="dialog"><button class="export-close" autofocus aria-label="Close export preview">${icon('close')}</button></form>
@@ -255,6 +255,17 @@ for (const [page, [title, copy]] of Object.entries(pages)) {
     ${content[page]}
     ${['index', 'studio', 'components', 'explore', 'collections', 'showcase', 'backgrounds'].includes(page) ? '<noscript><p class="loading-copy">Enable JavaScript to use this part of Peepol.</p></noscript>' : ''}
   </main>
+  ${['index', 'studio', 'explore', 'collections'].includes(page) ? `<dialog class="export-dialog save-dialog" id="saveDialog" aria-labelledby="saveTitle" aria-describedby="saveIntro">
+    <form method="dialog"><button class="export-close" aria-label="Close save dialog">${icon('close')}</button></form>
+    <h2 id="saveTitle">Save your Peepol</h2>
+    <p id="saveIntro">Give your set a name to find it later in Saved Collections on this browser.</p>
+    <form id="saveForm" class="save-layout">
+      <div class="export-preview"><div class="export-mat"><canvas id="savePreview" role="img" aria-label="Paper doll to save" hidden></canvas></div></div>
+      <div class="save-fields"><label for="saveName">Set name</label><input id="saveName" placeholder="My Peepol" required autofocus>
+        <p id="saveStatus" role="status"></p>
+        <button class="primary export-confirm" type="submit">${icon('save')} Save Set</button></div>
+    </form>
+  </dialog>` : ''}
   <footer><div><strong>Peepol.</strong><span>Designed by Jaynie Claire Q. Correa</span></div><div class="footer-links">${link('components', 'Components')}${link('backgrounds', 'Backdrops')}${link('showcase', 'Design preview')}${link('license', 'Artwork licensing')}</div></footer>
   <div id="notice" role="status"></div>
   <script type="module" src="js/${['about', 'license'].includes(page) ? 'navigation' : 'main'}.js"></script>
