@@ -133,9 +133,26 @@ const worktable = (home) => `<section class="hero" aria-label="Paper doll workta
     <div class="tools zoom" inert>${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}${tool('fit', 'Fit to canvas')}</div>
   </div><div class="bar tone-bar" id="tones" inert>${toneSwatches(1, base.id)}</div></div>
   <div class="wardrobe-column" inert><section class="panel" aria-label="Wardrobe"><div class="tabs" id="tabs">${wardrobeTabs}</div><div id="wardrobeControls"><div class="filters" id="filters">${wardrobeFilters}</div><label class="eye-control" hidden>Eye contrast <select id="eyeContrast"><option value="auto">Auto</option><option value="force-original">Original</option><option value="lighter">Lighter</option></select></label><p class="fit-note" id="fitNote" hidden></p></div><div class="tiles" id="tiles">${initialTiles}</div></section>
-    <div class="bar export-bar"><button class="primary" data-action="export">${icon('download')} <span id="exportLabel">Download PNG</span></button><button class="save-button" data-action="save">${icon('save')} Save Set</button></div>
-    <details class="export-options"><summary>Export &amp; editing options</summary><div class="option-grid"><label><input id="exportBg" type="checkbox" checked> Include background</label><label>Resolution<select id="resolution"><option>1296</option><option>512</option><option>1024</option><option>2048</option></select></label><label>Framing<select id="frame"><option value="full">Full body</option><option value="half">Half body</option><option value="portrait">Portrait</option><option value="square">Square</option></select></label><label>Format<select id="format"><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label><button data-action="reset">Reset character</button><button data-action="json">Save JSON</button></div></details>
+    <div class="bar export-bar"><button class="primary" data-action="open-export" aria-haspopup="dialog">${icon('download')} <span id="exportLabel">Download PNG</span></button><button class="save-button" data-action="save">${icon('save')} Save Set</button></div>
   </div>
+  <dialog id="exportDialog" class="export-dialog" aria-labelledby="exportTitle" aria-describedby="exportIntro">
+    <form method="dialog"><button class="export-close" autofocus aria-label="Close export preview">${icon('close')}</button></form>
+    <h2 id="exportTitle">Take your Peepol home</h2>
+    <p id="exportIntro">See how your paper doll will look before you download it.</p>
+    <div class="export-layout">
+      <figure class="export-preview"><div class="export-mat"><canvas id="exportPreview" aria-label="Image export preview" role="img" hidden></canvas></div><figcaption id="exportStatus" role="status"></figcaption></figure>
+      <div class="export-controls">
+        <div class="option-grid">
+          <label for="frame">Framing</label><select id="frame"><option value="full">Full body</option><option value="half">Half body</option><option value="portrait">Portrait</option><option value="square">Square</option></select>
+          <label for="resolution">Image height</label><select id="resolution"><option value="1296">1296 px</option><option value="512">512 px</option><option value="1024">1024 px</option><option value="2048">2048 px</option></select>
+          <label for="format">Format</label><select id="format"><option value="image/png">PNG</option><option value="image/webp">WebP</option></select>
+          <label class="export-background"><input id="exportBg" type="checkbox" checked> Include background</label>
+        </div>
+        <button class="primary export-confirm" data-action="export" disabled>${icon('download')} <span id="exportConfirmLabel">Download PNG</span></button>
+        <div class="export-edit"><button data-action="json">Save JSON</button><button data-action="reset">Reset character</button></div>
+      </div>
+    </div>
+  </dialog>
 </section>`;
 const browse = `<section class="browse"><div class="section-title"><h2>Browse Components ${icon('spark')}</h2><a href="components.html">View all ${icon('arrow')}</a></div><div class="categories">${categoryCards()}</div></section>`;
 const content = {

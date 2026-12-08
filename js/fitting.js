@@ -4,7 +4,7 @@ const arm = new Set(['accessories-bracelet', 'accessories-arm-crystal']);
 export function fitsClothing(asset, pose) {
   return (
     asset.pose === pose &&
-    (!asset.id.startsWith('clothes-full-body-cloth1-') || pose === 1 || pose === 5)
+    (!asset.id.startsWith('clothes-full-body-cloth1-') || [1, 5, 6].includes(pose))
   );
 }
 

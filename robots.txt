@@ -1,4 +1,2 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://peepol.vercel.app/sitemap.xml

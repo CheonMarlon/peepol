@@ -155,17 +155,35 @@ try {
   };
   await sets();
   await asset(jeans(5)).click();
-  await pose(4);
+  for (const n of [2, 3, 4]) {
+    await pose(n);
+    await sets();
+    const preview = asset(jeans(n));
+    assert(await preview.isDisabled(), `The unfitted Cloth 1 variant is selectable on Pose ${n}`);
+    await preview.locator('img').evaluate((img) => img.decode());
+  }
+  await pose(6);
   await sets();
-  assert.equal(await asset(jeans(4)).count(), 0, 'An ill-fitting set is offered on Pose 4');
+  assert.equal(await asset(jeans(6)).getAttribute('aria-pressed'), 'true');
+  await asset(jeans(6)).locator('img').evaluate((img) => img.decode());
   await pose(1);
   await sets();
   assert.equal(await asset(jeans(1)).getAttribute('aria-pressed'), 'true');
   await asset(jeans(1)).click();
   await pose(5);
-  await page.locator('summary').filter({ hasText: 'Export & editing options' }).click();
+  const openExport = page.locator('[data-action="open-export"]');
+  const exportModal = page.getByRole('dialog', { name: 'Take your Peepol home' });
+  assert(!(await exportModal.isVisible()));
+  await openExport.focus();
+  await page.keyboard.press('Enter');
+  await exportModal.waitFor();
+  await page.keyboard.press('Escape');
+  await exportModal.waitFor({ state: 'hidden' });
+  assert(await openExport.evaluate((el) => el === document.activeElement));
+  await openExport.click();
   await page.locator('#frame').selectOption('portrait');
   await page.locator('#resolution').selectOption('512');
+  await page.getByText('512 × 512 px', { exact: true }).waitFor();
   await page.evaluate(() => {
     const toBlob = HTMLCanvasElement.prototype.toBlob;
     HTMLCanvasElement.prototype.toBlob = function (...args) {
@@ -190,6 +208,7 @@ try {
     assert.equal(await download.failure(), null);
     assert.deepEqual(await page.evaluate(() => window.exportFrame), [512, 512, 255]);
   }
+  await exportModal.getByRole('button', { name: 'Close export preview' }).click();
   page.once('dialog', (d) => d.accept('Sitting, lighter eyes'));
   await page.locator('[data-action=save]').click();
   await wait(() => document.querySelector('#notice').textContent === 'Creation saved');
@@ -308,7 +327,7 @@ try {
   }
   await page.evaluate(() => sessionStorage.removeItem('peepol'));
   await go('components');
-  for (const [query, count] of [['bottom4', 6], ['Bottom 5', 6], ['bonnet', 1], ['hair16', 1]]) {
+  for (const [query, count] of [['cloth1', 6], ['bottom4', 6], ['Bottom 5', 6], ['bonnet', 1], ['hair16', 1]]) {
     await page.locator('#search').fill(query);
     await wait(() => document.querySelectorAll('#library .asset-card').length > 0);
     const thumbs = page.locator('#library .asset-card img');
@@ -338,6 +357,8 @@ try {
     const ctx = document.querySelector('#character').getContext('2d');
     return samples.every(([x, y], i) => ctx.getImageData(x, y, 1, 1).data.every((c, j) => c === colors[i][j]));
   }, { samples, colors });
+  await openExport.click();
+  await page.getByText('828 × 1296 px', { exact: true }).waitFor();
   const pngEvent = page.waitForEvent('download');
   await page.locator('[data-action="export"]').click();
   const png = await pngEvent;
@@ -354,6 +375,7 @@ try {
     return samples.map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data]);
   }, { b64, samples });
   assert.deepEqual(exported, colors);
+  await page.keyboard.press('Escape');
 
   const bottomId = (bottom, n) => `clothes-bottoms-bottom${bottom}-p${n}-bottom${bottom}`;
   for (const [bottom, from, to] of [[4, 1, 5], [5, 5, 6]]) {

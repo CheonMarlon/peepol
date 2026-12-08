@@ -127,7 +127,7 @@ function select(a) {
       if (hidden.length)
         notice(`${hidden.map((item) => item.name).join(', ')} hidden: fits Pose 1 only.`);
       if (set && !fitsClothing(set, a.pose))
-        notice('The red tee and jeans set fits Poses 1 and 5 only.');
+        notice(`${set.name} hidden: this set doesn’t fit the current pose.`);
     } else if (a.category === 'accessories') {
       s.accessories = s.accessories.includes(a.id)
         ? s.accessories.filter((x) => x !== a.id)
@@ -226,7 +226,7 @@ function blobDownload(b, n) {
   download(u, n);
   setTimeout(() => URL.revokeObjectURL(u), 1000);
 }
-async function exportImage(s = state) {
+async function exportCanvas(s) {
   let c = await compose(s, $('#exportBg')?.checked ?? true),
     size = Number($('#resolution')?.value || 1296),
     frame = $('#frame')?.value || 'full',
@@ -235,11 +235,44 @@ async function exportImage(s = state) {
   o.width = Math.round((size * crop[2]) / crop[3]);
   o.height = size;
   o.getContext('2d').drawImage(c, ...crop, 0, 0, o.width, o.height);
-  let type = $('#format')?.value || 'image/png';
-  o.toBlob(
-    (b) => b && blobDownload(b, 'peepol.' + (b.type === 'image/webp' ? 'webp' : 'png')),
-    type
-  );
+  return o;
+}
+async function downloadCanvas(canvas, type) {
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, type));
+  if (!blob || blob.type !== type) throw Error('Image encoding failed');
+  blobDownload(blob, `peepol.${type === 'image/webp' ? 'webp' : 'png'}`);
+}
+async function exportImage(s) {
+  try {
+    await downloadCanvas(await exportCanvas(s), 'image/png');
+  } catch {
+    notice('Could not export the illustration. Please try again.');
+  }
+}
+
+const exportDialog = $('#exportDialog');
+let exportVersion = 0;
+async function refreshExport() {
+  const version = ++exportVersion;
+  const status = $('#exportStatus');
+  const preview = $('#exportPreview');
+  const confirm = $('.export-confirm');
+  confirm.disabled = true;
+  status.textContent = 'Updating preview…';
+  try {
+    const image = await exportCanvas(state);
+    if (!exportDialog.open || version !== exportVersion) return;
+    preview.width = image.width;
+    preview.height = image.height;
+    preview.getContext('2d').drawImage(image, 0, 0);
+    preview.hidden = false;
+    status.textContent = `${image.width} × ${image.height} px`;
+    confirm.disabled = false;
+  } catch {
+    if (!exportDialog.open || version !== exportVersion) return;
+    preview.hidden = true;
+    status.textContent = 'Preview unavailable. Change a setting to try again.';
+  }
 }
 async function save(s = state) {
   let name = prompt('Name your creation', 'My Peepol');
@@ -256,9 +289,11 @@ async function save(s = state) {
 const poseNumber = () => find(state.body).pose;
 function tile(a) {
   const selected = Object.values(state).flat().includes(a.id);
-  const unavailable = a.category === 'accessories' && !layerOffset(a, poseNumber());
-  const label = unavailable ? `${a.name} · Fits Pose 1 only` : a.name;
-  return `<button class="tile${selected ? ' active' : ''}" data-asset="${a.id}" aria-label="${esc(label)}" aria-pressed="${selected}" ${unavailable && !selected ? 'disabled' : ''} title="${esc(label)}"><img loading="lazy" decoding="async" src="${a.thumbnail}" alt=""><span>${esc(a.name)}${unavailable ? '<small>Pose 1 only</small>' : ''}</span></button>`;
+  const previewOnly = a.category === 'clothing' && !fitsClothing(a, poseNumber());
+  const poseOneOnly = a.category === 'accessories' && !layerOffset(a, poseNumber());
+  const hint = previewOnly ? 'Preview only' : poseOneOnly ? 'Pose 1 only' : '';
+  const label = hint ? `${a.name} · ${hint}` : a.name;
+  return `<button class="tile${selected ? ' active' : ''}" data-asset="${a.id}" aria-label="${esc(label)}" aria-pressed="${selected}" ${previewOnly || (poseOneOnly && !selected) ? 'disabled' : ''} title="${esc(label)}"><img loading="lazy" decoding="async" src="${a.thumbnail}" alt=""><span>${esc(a.name)}${hint ? `<small>${hint}</small>` : ''}</span></button>`;
 }
 function showTiles() {
   if (!$('#tiles')) return;
@@ -291,7 +326,7 @@ function showTiles() {
           .filter(
             (a) =>
               a.category === category &&
-              (category !== 'clothing' || fitsClothing(a, poseNumber())) &&
+              (category !== 'clothing' || a.pose === poseNumber()) &&
               (filter === 'all' ||
                 category !== 'clothing' ||
                 (filter === 'outerwear' ? outerwear(a) : a.subcategory === filter))
@@ -607,8 +642,12 @@ async function start() {
 app.addEventListener('change', (e) => {
   if (!ready) return;
   if (e.target.id === 'eyeContrast') change((s) => (s.eyeContrast = e.target.value));
-  if (e.target.id === 'format')
-    $('#exportLabel').textContent = `Download ${e.target.selectedOptions[0].textContent}`;
+  if (e.target.id === 'format') {
+    const label = `Download ${e.target.selectedOptions[0].textContent}`;
+    $('#exportLabel').textContent = label;
+    $('#exportConfirmLabel').textContent = label;
+  }
+  if (exportDialog?.open && exportDialog.contains(e.target)) refreshExport();
   if (e.target.dataset.check) {
     let id = e.target.dataset.check;
     e.target.checked ? selected.add(id) : selected.delete(id);
@@ -695,6 +734,7 @@ app.addEventListener('click', async (e) => {
         for (let k of Object.keys(s)) delete s[k];
         Object.assign(s, defaults());
       });
+      if (exportDialog?.open) refreshExport();
       break;
     case 'random':
       change((s) => {
@@ -726,13 +766,24 @@ app.addEventListener('click', async (e) => {
       if (document.fullscreenElement) document.exitFullscreen();
       else $('#stage').requestFullscreen?.();
       break;
-    case 'export':
+    case 'open-export':
+      $('#exportPreview').hidden = true;
+      exportDialog.showModal();
+      refreshExport();
+      break;
+    case 'export': {
+      const version = exportVersion;
+      b.disabled = true;
       try {
-        await exportImage();
+        await downloadCanvas($('#exportPreview'), $('#format').value);
       } catch {
-        notice('Could not export the illustration. Please try again.');
+        if (exportDialog.open && version === exportVersion)
+          $('#exportStatus').textContent = 'Could not download the image. Try again or change the format.';
+      } finally {
+        if (exportDialog.open && version === exportVersion) b.disabled = false;
       }
       break;
+    }
     case 'save':
       save();
       break;
