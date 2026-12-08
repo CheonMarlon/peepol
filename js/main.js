@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { fitsClothing, clothingVariant, layerOffset, frameCrop, lighterEyes } from './fitting.js';
+import { clothingVariant, layerOffset, frameCrop, lighterEyes } from './fitting.js';
 import {
   cats,
   labels,
@@ -102,6 +102,7 @@ function update() {
   persist(state);
   if ($('#character')) {
     draw();
+    warmUpcomingLayers();
     showTiles();
     showTones();
     $('[data-action="undo"]').disabled = !past.length;
@@ -123,11 +124,8 @@ function select(a) {
           if (next) s[k] = next.id;
         }
       const hidden = s.accessories.map(find).filter((item) => item && !layerOffset(item, a.pose));
-      const set = find(s['full body']);
       if (hidden.length)
         notice(`${hidden.map((item) => item.name).join(', ')} hidden: fits Pose 1 only.`);
-      if (set && !fitsClothing(set, a.pose))
-        notice(`${set.name} hidden: this set doesn’t fit the current pose.`);
     } else if (a.category === 'accessories') {
       s.accessories = s.accessories.includes(a.id)
         ? s.accessories.filter((x) => x !== a.id)
@@ -142,13 +140,17 @@ function select(a) {
     }
   });
 }
-function image(a) {
+function image(a, priority = 'auto') {
   if (!cache.has(a.id))
     cache.set(
       a.id,
       new Promise((res, rej) => {
         let i = new Image();
-        i.onload = () => res(i);
+        i.fetchPriority = priority;
+        i.onload = async () => {
+          await i.decode().catch(() => {});
+          res(i);
+        };
         i.onerror = () => {
           cache.delete(a.id);
           rej(Error(`Could not load ${a.id}`));
@@ -158,7 +160,33 @@ function image(a) {
     );
   return cache.get(a.id);
 }
-async function compose(s = state, bg = true) {
+let warmKey;
+function warmUpcomingLayers() {
+  const connection = navigator.connection;
+  if (connection?.saveData || /2g/.test(connection?.effectiveType || '')) return;
+  const outfit = [state.tops, state.bottoms, state['full body']];
+  const key = [state.body, ...outfit].join('/');
+  if (key === warmKey) return;
+  warmKey = key;
+  const body = find(state.body);
+  if (!body) return;
+  const next = body.pose % 6 + 1;
+  const candidates = [
+    ...assets.filter((a) => a.category === 'body' && a.pose === body.pose && a.id !== body.id),
+    assets.find((a) => a.category === 'body' && a.pose === next && a.tone === body.tone),
+    ...outfit.map(find).filter(Boolean).map((a) => clothingVariant(assets, a, next)),
+  ];
+  const warm = async () => {
+    // Load one layer at a time so speculative requests don't compete with the current edit.
+    for (const asset of candidates) {
+      if (key !== warmKey) break;
+      if (asset && !cache.has(asset.id)) await image(asset, 'low').catch(() => {});
+    }
+  };
+  if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 1000 });
+  else setTimeout(warm, 200);
+}
+async function compose(s = state, bg = true, target, isCurrent) {
   const pose = find(s.body)?.pose || 1;
   const ids = [s.body, s.bottoms, s.tops, s['full body'], s.face, s.hair, ...(s.accessories || [])];
   const pending = ids
@@ -180,10 +208,14 @@ async function compose(s = state, bg = true) {
     Promise.all(pending),
     path ? image({ id: path, path }) : null,
   ]);
-  let c = document.createElement('canvas');
-  c.width = 828;
-  c.height = 1296;
+  if (isCurrent && !isCurrent()) return;
+  const c = target || document.createElement('canvas');
+  if (!target) {
+    c.width = 828;
+    c.height = 1296;
+  }
   let ctx = c.getContext('2d');
+  if (target) ctx.clearRect(0, 0, c.width, c.height);
   if (bg && backgrounds[s.background]) {
     ctx.fillStyle = backgrounds[s.background];
     ctx.fillRect(0, 0, 828, 1296);
@@ -200,16 +232,11 @@ async function compose(s = state, bg = true) {
 async function draw() {
   let v = ++renderVersion;
   try {
-    let c = await compose();
+    await compose(state, true, $('#character'), () => v === renderVersion);
     if (v !== renderVersion) return;
-    let out = $('#character');
-    if (out) {
-      out.getContext('2d').clearRect(0, 0, 828, 1296);
-      out.getContext('2d').drawImage(c, 0, 0);
-      $('#stage').dataset.pose = find(state.body).pose;
-      $('#stage').classList.add('painted');
-      $('#stageStatus').textContent = '';
-    }
+    $('#stage').dataset.pose = find(state.body).pose;
+    $('#stage').classList.add('painted');
+    $('#stageStatus').textContent = '';
   } catch {
     if (v === renderVersion)
       $('#stageStatus').textContent = 'Preview unavailable. Choose a different piece to retry.';
@@ -289,14 +316,18 @@ async function save(s = state) {
 const poseNumber = () => find(state.body).pose;
 function tile(a) {
   const selected = Object.values(state).flat().includes(a.id);
-  const previewOnly = a.category === 'clothing' && !fitsClothing(a, poseNumber());
   const poseOneOnly = a.category === 'accessories' && !layerOffset(a, poseNumber());
-  const hint = previewOnly ? 'Preview only' : poseOneOnly ? 'Pose 1 only' : '';
+  const hint = poseOneOnly ? 'Pose 1 only' : '';
   const label = hint ? `${a.name} · ${hint}` : a.name;
-  return `<button class="tile${selected ? ' active' : ''}" data-asset="${a.id}" aria-label="${esc(label)}" aria-pressed="${selected}" ${previewOnly || (poseOneOnly && !selected) ? 'disabled' : ''} title="${esc(label)}"><img loading="lazy" decoding="async" src="${a.thumbnail}" alt=""><span>${esc(a.name)}${hint ? `<small>${hint}</small>` : ''}</span></button>`;
+  return `<button class="tile${selected ? ' active' : ''}" data-asset="${a.id}" aria-label="${esc(label)}" aria-pressed="${selected}" ${poseOneOnly ? `data-pose-restricted ${selected ? '' : 'disabled'}` : ''} title="${esc(label)}"><img loading="lazy" decoding="async" src="${a.thumbnail}" alt=""><span>${esc(a.name)}${hint ? `<small>${hint}</small>` : ''}</span></button>`;
+}
+function setPressed(button, pressed) {
+  button.classList.toggle('active', pressed);
+  button.setAttribute('aria-pressed', pressed);
 }
 function showTiles() {
-  if (!$('#tiles')) return;
+  const tiles = $('#tiles');
+  if (!tiles) return;
   for (const [selector, key, value] of [
     ['[data-cat]', 'cat', category],
     ['[data-filter]', 'filter', filter],
@@ -311,7 +342,18 @@ function showTiles() {
   $('#eyeContrast').value = ['lighter', 'force-original'].includes(state.eyeContrast) ? state.eyeContrast : 'auto';
   $('#fitNote').hidden = category !== 'accessories' || poseNumber() === 1;
   $('#fitNote').textContent = 'Bracelet and Arm Crystal fit Pose 1 only.';
-  $('#tiles').dataset.category = category;
+  const key = `${category}/${filter}/${['clothing', 'accessories'].includes(category) ? poseNumber() : ''}`;
+  if (tiles.dataset.renderKey === key) {
+    const selected = new Set(Object.values(state).flat());
+    for (const button of tiles.children) {
+      const pressed = button.dataset.bg ? button.dataset.bg === state.background : selected.has(button.dataset.asset);
+      setPressed(button, pressed);
+      if (button.hasAttribute('data-pose-restricted')) button.disabled = !pressed;
+    }
+    return;
+  }
+  tiles.dataset.renderKey = key;
+  tiles.dataset.category = category;
   const scrollTop = $('#tiles').scrollTop;
   const focused = document.activeElement.closest('#tiles [data-asset], #tiles [data-bg]');
   $('#tiles').innerHTML =
@@ -348,10 +390,18 @@ function showTiles() {
       ?.focus({ preventScroll: true });
 }
 function showTones() {
-  if (!$('#tones')) return;
+  const tones = $('#tones');
+  if (!tones) return;
+  const pose = poseNumber();
+  if (tones.dataset.pose === `${pose}`) {
+    for (const button of tones.querySelectorAll('[data-asset]'))
+      setPressed(button, button.dataset.asset === state.body);
+    return;
+  }
   const active = document.activeElement.closest('#tones [data-asset], #tones .shuffle');
   const index = active ? [...$('#tones').children].indexOf(active) : -1;
-  $('#tones').innerHTML = toneSwatches(poseNumber(), state.body);
+  tones.dataset.pose = pose;
+  tones.innerHTML = toneSwatches(pose, state.body);
   if (index >= 0) $('#tones').children[index]?.focus({ preventScroll: true });
 }
 function studio() {
@@ -371,7 +421,7 @@ function studio() {
     }
   };
   c.onpointerup = c.onpointercancel = () => (drag = null);
-  return firstPaint;
+  return firstPaint.then(warmUpcomingLayers);
 }
 function view() {
   if ($('#character'))
@@ -416,7 +466,7 @@ function libRender() {
     results
       .map(
         (a) =>
-          `<article class="asset-card"><button class="tile" data-preview="${a.id}"><img loading="lazy" decoding="async" src="${a.thumbnail}" alt="${esc(a.name)}">${esc(a.name)}</button><div class="asset-meta"><p class="muted">${a.backPath ? 'Two PNG layers · ZIP' : `${a.pose ? 'Pose ' + a.pose : 'Shared layer'} · PNG`}</p><label><input type="checkbox" data-check="${a.id}" ${selected.has(a.id) ? 'checked' : ''}> Select</label></div><div class="asset-actions"><button data-add="${a.id}">${a.category === 'clothing' && !fitsClothing(a, a.pose) ? 'Use on Pose 1' : 'Use piece'}</button><button data-download="${a.id}" aria-label="Download ${esc(a.name)}" title="Download">${icon('download')}</button><button data-favorite="${a.id}" aria-label="Save ${esc(a.name)}" title="Save">${icon('heart')}</button></div></article>`
+          `<article class="asset-card"><button class="tile" data-preview="${a.id}"><img loading="lazy" decoding="async" src="${a.thumbnail}" alt="${esc(a.name)}">${esc(a.name)}</button><div class="asset-meta"><p class="muted">${a.backPath ? 'Two PNG layers · ZIP' : `${a.pose ? 'Pose ' + a.pose : 'Shared layer'} · PNG`}</p><label><input type="checkbox" data-check="${a.id}" ${selected.has(a.id) ? 'checked' : ''}> Select</label></div><div class="asset-actions"><button data-add="${a.id}">Use piece</button><button data-download="${a.id}" aria-label="Download ${esc(a.name)}" title="Download">${icon('download')}</button><button data-favorite="${a.id}" aria-label="Save ${esc(a.name)}" title="Save">${icon('heart')}</button></div></article>`
       )
       .join('') ||
     '<div class="empty-state"><h2>No matching pieces</h2><p>Try a different search or category.</p></div>';
@@ -685,8 +735,7 @@ app.addEventListener('click', async (e) => {
     dlg.showModal();
   }
   if (d.add) {
-    let a = find(d.add);
-    if (a.category === 'clothing' && !fitsClothing(a, a.pose)) a = clothingVariant(assets, a, 1);
+    const a = find(d.add);
     if (a.category === 'accessories' && !layerOffset(a, poseNumber())) {
       select(
         assets.find(

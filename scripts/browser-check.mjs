@@ -61,6 +61,12 @@ try {
 
   await go('studio');
   await wait(() => document.querySelector('.stage.painted'));
+  await wait(() => performance.getEntriesByType('resource').some(({ name }) =>
+    name.endsWith('/body-position/white/p1-white.png')));
+  const toneButtons = await page.locator('#tones [data-asset]').elementHandles();
+  await page.getByRole('button', { name: 'Light skin tone' }).click();
+  await page.getByRole('button', { name: 'Warm skin tone' }).click();
+  for (const button of toneButtons) assert(await button.evaluate((el) => el.isConnected));
   await tab('accessories');
   await asset('accessories-bracelet').click();
   await asset('accessories-glasses-1').click();
@@ -155,20 +161,16 @@ try {
   };
   await sets();
   await asset(jeans(5)).click();
-  for (const n of [2, 3, 4]) {
+  for (const n of [2, 3, 4, 6, 1]) {
     await pose(n);
     await sets();
-    const preview = asset(jeans(n));
-    assert(await preview.isDisabled(), `The unfitted Cloth 1 variant is selectable on Pose ${n}`);
-    await preview.locator('img').evaluate((img) => img.decode());
+    const outfit = asset(jeans(n));
+    assert(await outfit.isEnabled(), `Cloth 1 is unavailable on Pose ${n}`);
+    assert.equal(await outfit.getAttribute('aria-pressed'), 'true');
+    assert.equal((await savedState())['full body'], jeans(n));
+    await outfit.locator('img').evaluate((img) => img.decode());
+    await page.waitForFunction((n) => document.querySelector('#stage').dataset.pose === `${n}`, n);
   }
-  await pose(6);
-  await sets();
-  assert.equal(await asset(jeans(6)).getAttribute('aria-pressed'), 'true');
-  await asset(jeans(6)).locator('img').evaluate((img) => img.decode());
-  await pose(1);
-  await sets();
-  assert.equal(await asset(jeans(1)).getAttribute('aria-pressed'), 'true');
   await asset(jeans(1)).click();
   await pose(5);
   const openExport = page.locator('[data-action="open-export"]');

@@ -1,20 +1,12 @@
 const head = { 3: [-27, -2], 5: [-5, 394] };
 const arm = new Set(['accessories-bracelet', 'accessories-arm-crystal']);
 
-export function fitsClothing(asset, pose) {
-  return (
-    asset.pose === pose &&
-    (!asset.id.startsWith('clothes-full-body-cloth1-') || [1, 5, 6].includes(pose))
-  );
-}
-
 export function clothingVariant(assets, asset, pose) {
   const id = asset.id.replace(/-p\d+-/, `-p${pose}-`);
-  return assets.find((a) => a.id === id && fitsClothing(a, pose));
+  return assets.find((a) => a.id === id && a.pose === pose);
 }
 
 export function layerOffset(asset, pose) {
-  if (asset.category === 'clothing' && !fitsClothing(asset, pose)) return null;
   if (asset.category === 'accessories' && arm.has(asset.id)) {
     // Both arms are painted into one layer, fitted to Pose 1's arm angles.
     return pose === 1 ? [0, 0] : null;
