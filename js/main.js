@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { clothingVariant, layerOffset, frameCrop, lighterEyes } from './fitting.js';
+import { clothingVariant, layerOffset, frameCrop, faceInk } from './fitting.js';
 import {
   cats,
   labels,
@@ -35,10 +35,10 @@ const defaults = () => ({
   background: 'transparent',
 });
 let state = defaults();
-function useLighterEyes(s) {
+function faceColor(s) {
   // Older saves used "original" as the default, before Auto was available.
-  return s.eyeContrast === 'lighter' ||
-    (s.eyeContrast !== 'force-original' && find(s.body)?.tone === 'black');
+  if (s.eyeContrast === 'lighter') return 'lighter';
+  return s.eyeContrast !== 'force-original' && find(s.body)?.tone === 'black' ? 'deep' : 'original';
 }
 function restore() {
   try {
@@ -223,7 +223,7 @@ async function compose(s = state, bg = true, target, isCurrent) {
   }
   for (const [a, img, at] of layers) {
     ctx.drawImage(
-      a.category === 'face' && useLighterEyes(s) ? lighterEyes(a, img) : img,
+      a.category === 'face' ? faceInk(a, img, faceColor(s)) : img,
       ...at
     );
   }

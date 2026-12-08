@@ -60,10 +60,13 @@ const eyeRects = {
   ],
 };
 
-const lighter = new Map();
-export function lighterEyes(asset, image) {
-  if (lighter.has(asset.id)) return lighter.get(asset.id);
-  const rects = eyeRects[asset.id.slice('face-emotion-'.length)];
+const facePalettes = new Map();
+export function faceInk(asset, image, mode) {
+  if (mode === 'original') return image;
+  const key = `${asset.id}/${mode}`;
+  if (facePalettes.has(key)) return facePalettes.get(key);
+  const deep = mode === 'deep';
+  const rects = deep ? [[300, 65, 225, 225]] : eyeRects[asset.id.slice('face-emotion-'.length)];
   if (!rects) return image;
   const canvas = document.createElement('canvas');
   canvas.width = image.naturalWidth;
@@ -75,6 +78,15 @@ export function lighterEyes(asset, image) {
     const d = pixels.data;
     for (let i = 0; i < d.length; i += 4) {
       const [r, g, b, a] = d.subarray(i, i + 4);
+      if (deep) {
+        // Shift warm brown ink (#925238) toward the Deep base outline (#331912).
+        if (!a || r - g < 28 || g - b < 14 || g - b > 48) continue;
+        const mix = Math.min(1, Math.max(0, (205 - r) / 45));
+        d[i] = r - (r * 95 / 146) * mix;
+        d[i + 1] = g - (g * 57 / 82) * mix;
+        d[i + 2] = b - (b * 38 / 56) * mix;
+        continue;
+      }
       if (!a || r - g < 35 || r - g > 90 || g - b < 12 || g - b > 48) continue;
       const mix = Math.min(0.7, Math.max(0, (205 - r) / 75));
       d[i] = r + (244 - r) * mix;
@@ -83,6 +95,6 @@ export function lighterEyes(asset, image) {
     }
     ctx.putImageData(pixels, x, y);
   }
-  lighter.set(asset.id, canvas);
+  facePalettes.set(key, canvas);
   return canvas;
 }

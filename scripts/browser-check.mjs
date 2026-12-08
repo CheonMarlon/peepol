@@ -94,7 +94,7 @@ try {
 
   // Compare the real composites for each expression; the Deep base must not change.
   const eyes = await page.evaluate(async () => {
-    const { lighterEyes } = await import('/js/fitting.js');
+    const { faceInk } = await import('/js/fitting.js');
     const assets = await fetch('/data/assets.json').then((r) => r.json());
     return Promise.all(
       assets
@@ -109,7 +109,7 @@ try {
           const ctx = c.getContext('2d');
           ctx.drawImage(pic, 0, 0);
           const original = ctx.getImageData(350, 150, 120, 115).data;
-          const newData = lighterEyes(asset, pic)
+          const newData = faceInk(asset, pic, 'lighter')
             .getContext('2d')
             .getImageData(350, 150, 120, 115).data;
           let left = 0,
@@ -131,19 +131,20 @@ try {
   for (const [name, left, right, other] of eyes)
     assert(left > 15 && right > 15 && !other, JSON.stringify([name, left, right, other]));
   assert.equal(await page.locator('#eyeContrast').inputValue(), 'auto');
-  const expectLighterEyes = lighter => page.waitForFunction(lighter => {
-    const green = document.querySelector('#character').getContext('2d')
-      .getImageData(375, 600, 1, 1).data[1];
-    return green > 0 && (green > 130) === lighter;
-  }, lighter);
-  await expectLighterEyes(true);
-  const eyeAuto = await pixel(375, 600);
+  const expectEye = (mode) => page.waitForFunction((mode) => {
+    const [r, g, b, a] = document.querySelector('#character').getContext('2d')
+      .getImageData(375, 600, 1, 1).data;
+    if (!a) return false;
+    if (mode === 'deep') return r === 51 && g === 25 && b === 18;
+    if (mode === 'original') return r === 146 && g === 82 && b === 56;
+    return g > 130;
+  }, mode);
+  await expectEye('deep');
   const skinBefore = await pixel(400, 513);
   await page.locator('#eyeContrast').selectOption('force-original');
-  await expectLighterEyes(false);
+  await expectEye('original');
   await page.locator('#eyeContrast').selectOption('lighter');
-  await expectLighterEyes(true);
-  assert.deepEqual(await pixel(375, 600), eyeAuto);
+  await expectEye('lighter');
   assert.deepEqual(await pixel(400, 513), skinBefore);
   assert.equal((await savedState()).eyeContrast, 'lighter');
   await page.locator('#eyeContrast').selectOption('auto');
@@ -151,7 +152,7 @@ try {
     await page.getByRole('button', { name: `${tone} skin tone`, exact: true }).click();
     await wait(() => document.querySelector('#stage').dataset.pose === '5');
     assert((await savedState()).body.includes('-p5-'));
-    await expectLighterEyes(tone === 'Deep');
+    await expectEye(tone === 'Deep' ? 'deep' : 'original');
   }
   await page.locator('#eyeContrast').selectOption('lighter');
   const jeans = (n) => `clothes-full-body-cloth1-p${n}-cloth1`;

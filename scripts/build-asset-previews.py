@@ -20,8 +20,6 @@ if not sys.argv[1:]:
 for asset_id in sys.argv[1:]:
     asset = catalog[asset_id]
     image = load(asset['path'])
-    if asset.get('backPath'):
-        image = Image.alpha_composite(load(asset['backPath']), image)
     bounds = image.getbbox()
     if not bounds:
         sys.exit(f'{asset_id} has no visible pixels')

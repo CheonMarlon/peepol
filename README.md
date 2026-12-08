@@ -9,7 +9,7 @@
 - **Clothing → Bottoms:** Bottom 4 and Bottom 5 have artwork for every pose. Once selected, they switch to the matching artwork as you change poses.
 - **Hair → Hair 16:** One hairstyle with a back layer behind the doll and a front layer above it. Downloading Hair 16 from Components gives you both original PNGs in a ZIP.
 - **Accessories → Bonnet:** A separate piece you can mix with the hairstyles and other accessories.
-- **Face → Eye contrast:** Choose Auto, Original, or Lighter. This setting carries through to saved characters and exported images.
+- **Face → Eye contrast:** Auto matches facial ink to the Deep skin outline. Original and Lighter are available as overrides. This setting carries through to saved characters and exported images.
 
 ## Run locally
 
