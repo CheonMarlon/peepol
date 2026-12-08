@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="1296" viewBox="0 0 828 1296">
+  <defs><pattern id="rain" width="94" height="106" patternUnits="userSpaceOnUse"><path d="m20 7-19 48m58-20-17 44m42-20-16 40" stroke="#e7ece9" stroke-width="3" opacity=".63"/></pattern><g id="books"><path fill="#b88370" d="M0 0h26v142H0z"/><path fill="#d9b37f" d="M28 23h30v119H28z"/><path fill="#89967b" d="M61 10h20v132H61z"/><path fill="#aa8da0" d="m83 15 25-5 25 128-25 4z"/><path d="M4 14h18m9 28h22m11-14h15m-75 96h18m10-5h21" stroke="#f3debc" stroke-width="3"/></g></defs>
+  <path fill="#c6c4d0" d="M0 0h828v1296H0z"/><path fill="#b0a4b7" d="M0 881h828v415H0z"/>
+  <path d="M53 591V217a161 161 0 0 1 322 0v374z" fill="#939fae" stroke="#e5d7c4" stroke-width="25"/>
+  <path d="M65 540v-109l53-37 50 30v-56h57v77l61-51 77 31v155H65z" fill="#777d94"/><path d="M60 591V217a155 155 0 0 1 310 0v374z" fill="url(#rain)"/>
+  <path d="M213 62v526M62 315h304" stroke="#e5d7c4" stroke-width="12"/>
+  <path fill="#997b78" d="M605 160h223v749H605z"/><path fill="#715b63" d="M623 178h205v677H623z"/>
+  <use href="#books" x="654" y="232"/><use href="#books" x="663" y="414"/><use href="#books" x="638" y="596"/>
+  <path d="M612 374h216m-216 183h216m-216 182h216" stroke="#b69685" stroke-width="17"/>
+  <path d="M0 930h828m-828 117h828m-828 112h828m-710-229-77 117m354 0-40 112m387 0 75 137" stroke="#8d7a91" stroke-width="3" fill="none"/>
+  <path d="M0 1296v-83q139-126 408-94 147 18 272 177z" fill="#9b788b"/><path d="M0 1283q163-133 432-100 119 13 197 113" stroke="#d8b4b6" stroke-width="6" fill="none"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="1296" viewBox="0 0 828 1296">
+  <defs>
+    <g id="sprig" stroke-linecap="round">
+      <path d="M7 178C12 118 1 66 26 10M8 138q-25-13-31-47m33 23q24-12 35-48" fill="none" stroke="#6c7754" stroke-width="2"/>
+      <path d="M-4 124q-34-6-34-36 30 9 34 36m18-20q4-27 38-41-9 28-38 41m-3-29Q-9 62-7 40 12 49 11 75" fill="#929872"/>
+      <path d="M25 19C4 21 1 0 15-2 10-19 31-20 34-5c15-9 29 9 13 17 4 13-12 19-22 7Z" fill="#bf786f"/>
+      <circle cx="29" cy="5" r="5" fill="#e6ba78"/>
+    </g>
+    <pattern id="flecks" width="106" height="127" patternUnits="userSpaceOnUse"><path d="m11 21 2 1m54 67 2-1m20-65 2 1m-62 98 2 1m70-65 1 1" stroke="#a47a60" opacity=".28" stroke-linecap="round"/></pattern>
+  </defs>
+  <path fill="#f4e5ce" d="M0 0h828v1296H0z"/><path fill="url(#flecks)" d="M0 0h828v1296H0z"/>
+  <path d="M0 0h365l-20 33-33-4-45 26-39-7-41 21-31-7-54 30-36-6L0 110zm828 1296H399l52-33 45 4 46-23 47 9 44-29 42 5 51-34 34 4 68-33z" fill="#dfb59a" opacity=".6"/>
+  <path d="M41 207 59 99m-8 116 18-108m684 1003 28-112m-35 110 27-111" fill="none" stroke="#bc9882" stroke-dasharray="4 9" stroke-linecap="round"/>
+  <use href="#sprig" transform="translate(129 1014) rotate(-20) scale(1.21)"/>
+  <use href="#sprig" transform="translate(70 1071) rotate(-34) scale(.73)" opacity=".66"/>
+  <use href="#sprig" transform="translate(709 201) rotate(151) scale(1.16)"/>
+  <use href="#sprig" transform="translate(761 159) rotate(164) scale(.78)" opacity=".66"/>
+  <path d="m115 1177 79 1-2 22-78-4zm534-982 83 13-5 21-82-15z" fill="#d8ad7a" opacity=".47"/>
+</svg>

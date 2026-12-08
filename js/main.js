@@ -1,0 +1,753 @@
+import { icon } from './icons.js';
+import { fitsClothing, clothingVariant, layerOffset, frameCrop, lighterEyes } from './fitting.js';
+import {
+  cats,
+  labels,
+  backgrounds,
+  backdropArt,
+  backdropPreview,
+  backdropLabel,
+  backdropNames,
+  filters,
+  outerwear,
+  toneSwatches,
+} from './catalog.js';
+import './navigation.js';
+const app = document.querySelector('#app'),
+  page = location.pathname.split('/').pop().split('.')[0] || 'index';
+const $ = (s) => document.querySelector(s),
+  content = $('#pageContent'),
+  esc = (s) =>
+    String(s).replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+    ),
+  find = (id) => assets.find((a) => a.id === id),
+  pick = (cat, pose = 1, sub) =>
+    assets.find(
+      (a) => a.category === cat && (!a.pose || a.pose === pose) && (!sub || a.subcategory === sub)
+    );
+let assets = [];
+const defaults = () => ({
+  body: 'body-position-brown-p1-brown',
+  accessories: [],
+  eyeContrast: 'auto',
+  background: 'transparent',
+});
+let state = defaults();
+function useLighterEyes(s) {
+  // Older saves used "original" as the default, before Auto was available.
+  return s.eyeContrast === 'lighter' ||
+    (s.eyeContrast !== 'force-original' && find(s.body)?.tone === 'black');
+}
+function restore() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem('peepol'));
+    if (s && (!assets.length || find(s.body)?.category === 'body')) state = { ...defaults(), ...s };
+  } catch {}
+}
+function persist(s) {
+  try {
+    sessionStorage.setItem('peepol', JSON.stringify(s));
+    return true;
+  } catch {
+    notice('This browser could not keep the current character.');
+    return false;
+  }
+}
+let past = [],
+  future = [],
+  category = 'clothing',
+  filter = 'all',
+  zoom = 1,
+  offset = [0, 0],
+  renderVersion = 0;
+const cache = new Map();
+let noticeTimer;
+let db;
+const openStore = () =>
+  (db ??= new Promise((resolve, reject) => {
+    let r = indexedDB.open('peepol', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('items', { keyPath: 'id' });
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.onblocked = () => reject(Error('Local storage blocked'));
+  }).catch(() => null));
+async function store(mode, fn) {
+  const db = await openStore();
+  return new Promise((res, rej) => {
+    if (!db) return rej(Error('Local storage unavailable'));
+    let t = db.transaction('items', mode),
+      r = fn(t.objectStore('items'));
+    t.oncomplete = () => res(r.result);
+    t.onerror = () => rej(t.error);
+    t.onabort = () => rej(t.error);
+  });
+}
+const all = () => store('readonly', (s) => s.getAll());
+function notice(s) {
+  $('#notice').textContent = s;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => {
+    $('#notice').textContent = '';
+  }, 3000);
+}
+function change(fn) {
+  past.push(structuredClone(state));
+  future = [];
+  fn(state);
+  update();
+}
+function update() {
+  persist(state);
+  if ($('#character')) {
+    draw();
+    showTiles();
+    showTones();
+    $('[data-action="undo"]').disabled = !past.length;
+    $('[data-action="redo"]').disabled = !future.length;
+  }
+}
+function select(a) {
+  change((s) => {
+    if (a.category === 'body') {
+      s.body = a.id;
+      for (let k of ['tops', 'bottoms', 'full body'])
+        if (s[k]) {
+          let prev = find(s[k]);
+          if (!prev) {
+            delete s[k];
+            continue;
+          }
+          const next = clothingVariant(assets, prev, a.pose);
+          if (next) s[k] = next.id;
+        }
+      const hidden = s.accessories.map(find).filter((item) => item && !layerOffset(item, a.pose));
+      const set = find(s['full body']);
+      if (hidden.length)
+        notice(`${hidden.map((item) => item.name).join(', ')} hidden: fits Pose 1 only.`);
+      if (set && !fitsClothing(set, a.pose))
+        notice('The red tee and jeans set fits Poses 1 and 5 only.');
+    } else if (a.category === 'accessories') {
+      s.accessories = s.accessories.includes(a.id)
+        ? s.accessories.filter((x) => x !== a.id)
+        : [...s.accessories, a.id];
+    } else {
+      let k = a.category === 'clothing' ? a.subcategory : a.category;
+      if (k === 'full body') {
+        delete s.tops;
+        delete s.bottoms;
+      } else if (['tops', 'bottoms'].includes(k)) delete s['full body'];
+      s[k] = s[k] === a.id ? null : a.id;
+    }
+  });
+}
+function image(a) {
+  if (!cache.has(a.id))
+    cache.set(
+      a.id,
+      new Promise((res, rej) => {
+        let i = new Image();
+        i.onload = () => res(i);
+        i.onerror = () => {
+          cache.delete(a.id);
+          rej(Error(`Could not load ${a.id}`));
+        };
+        i.src = a.path;
+      })
+    );
+  return cache.get(a.id);
+}
+async function compose(s = state, bg = true) {
+  const pose = find(s.body)?.pose || 1;
+  const ids = [s.body, s.bottoms, s.tops, s['full body'], s.face, s.hair, ...(s.accessories || [])];
+  const pending = ids
+    .map(find)
+    .filter(Boolean)
+    .flatMap((asset) => {
+      const a = asset.category === 'clothing' ? clothingVariant(assets, asset, pose) : asset;
+      if (!a) return [];
+      const at = layerOffset(a, pose);
+      return at ? [image(a).then((img) => [a, img, at])] : [];
+    });
+  const hair = find(s.hair);
+  if (hair?.backPath) {
+    pending.unshift(image({ id: hair.backPath, path: hair.backPath })
+      .then((img) => [hair, img, layerOffset(hair, pose)]));
+  }
+  const path = bg && backdropArt[s.background];
+  const [layers, texture] = await Promise.all([
+    Promise.all(pending),
+    path ? image({ id: path, path }) : null,
+  ]);
+  let c = document.createElement('canvas');
+  c.width = 828;
+  c.height = 1296;
+  let ctx = c.getContext('2d');
+  if (bg && backgrounds[s.background]) {
+    ctx.fillStyle = backgrounds[s.background];
+    ctx.fillRect(0, 0, 828, 1296);
+    if (texture) ctx.drawImage(texture, 0, 0, 828, 1296);
+  }
+  for (const [a, img, at] of layers) {
+    ctx.drawImage(
+      a.category === 'face' && useLighterEyes(s) ? lighterEyes(a, img) : img,
+      ...at
+    );
+  }
+  return c;
+}
+async function draw() {
+  let v = ++renderVersion;
+  try {
+    let c = await compose();
+    if (v !== renderVersion) return;
+    let out = $('#character');
+    if (out) {
+      out.getContext('2d').clearRect(0, 0, 828, 1296);
+      out.getContext('2d').drawImage(c, 0, 0);
+      $('#stage').dataset.pose = find(state.body).pose;
+      $('#stage').classList.add('painted');
+      $('#stageStatus').textContent = '';
+    }
+  } catch {
+    if (v === renderVersion)
+      $('#stageStatus').textContent = 'Preview unavailable. Choose a different piece to retry.';
+  }
+}
+function download(url, name) {
+  let a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+}
+function blobDownload(b, n) {
+  let u = URL.createObjectURL(b);
+  download(u, n);
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+async function exportImage(s = state) {
+  let c = await compose(s, $('#exportBg')?.checked ?? true),
+    size = Number($('#resolution')?.value || 1296),
+    frame = $('#frame')?.value || 'full',
+    crop = frameCrop(frame, find(s.body)?.pose);
+  let o = document.createElement('canvas');
+  o.width = Math.round((size * crop[2]) / crop[3]);
+  o.height = size;
+  o.getContext('2d').drawImage(c, ...crop, 0, 0, o.width, o.height);
+  let type = $('#format')?.value || 'image/png';
+  o.toBlob(
+    (b) => b && blobDownload(b, 'peepol.' + (b.type === 'image/webp' ? 'webp' : 'png')),
+    type
+  );
+}
+async function save(s = state) {
+  let name = prompt('Name your creation', 'My Peepol');
+  if (!name) return;
+  try {
+    await store('readwrite', (o) =>
+      o.put({ id: crypto.randomUUID(), name, state: structuredClone(s), type: 'character' })
+    );
+    notice('Creation saved');
+  } catch {
+    notice('Unable to save locally');
+  }
+}
+const poseNumber = () => find(state.body).pose;
+function tile(a) {
+  const selected = Object.values(state).flat().includes(a.id);
+  const unavailable = a.category === 'accessories' && !layerOffset(a, poseNumber());
+  const label = unavailable ? `${a.name} · Fits Pose 1 only` : a.name;
+  return `<button class="tile${selected ? ' active' : ''}" data-asset="${a.id}" aria-label="${esc(label)}" aria-pressed="${selected}" ${unavailable && !selected ? 'disabled' : ''} title="${esc(label)}"><img loading="lazy" decoding="async" src="${a.thumbnail}" alt=""><span>${esc(a.name)}${unavailable ? '<small>Pose 1 only</small>' : ''}</span></button>`;
+}
+function showTiles() {
+  if (!$('#tiles')) return;
+  for (const [selector, key, value] of [
+    ['[data-cat]', 'cat', category],
+    ['[data-filter]', 'filter', filter],
+  ]) {
+    app.querySelectorAll(selector).forEach((b) => {
+      b.classList.toggle('active', b.dataset[key] === value);
+      b.setAttribute('aria-pressed', b.dataset[key] === value);
+    });
+  }
+  $('#filters').hidden = category !== 'clothing';
+  $('#eyeContrast').parentElement.hidden = category !== 'face';
+  $('#eyeContrast').value = ['lighter', 'force-original'].includes(state.eyeContrast) ? state.eyeContrast : 'auto';
+  $('#fitNote').hidden = category !== 'accessories' || poseNumber() === 1;
+  $('#fitNote').textContent = 'Bracelet and Arm Crystal fit Pose 1 only.';
+  $('#tiles').dataset.category = category;
+  const scrollTop = $('#tiles').scrollTop;
+  const focused = document.activeElement.closest('#tiles [data-asset], #tiles [data-bg]');
+  $('#tiles').innerHTML =
+    category === 'backgrounds'
+      ? backdropNames
+          .map(
+            (b) =>
+              `<button class="tile${state.background === b ? ' active' : ''}" data-bg="${b}" aria-pressed="${state.background === b}">${backdropPreview(b)}<span>${backdropLabel(b)}</span></button>`
+          )
+          .join('')
+      : assets
+          .filter(
+            (a) =>
+              a.category === category &&
+              (category !== 'clothing' || fitsClothing(a, poseNumber())) &&
+              (filter === 'all' ||
+                category !== 'clothing' ||
+                (filter === 'outerwear' ? outerwear(a) : a.subcategory === filter))
+          )
+          .sort((a, b) =>
+            category === 'clothing'
+              ? Object.keys(filters).indexOf(a.subcategory) -
+                Object.keys(filters).indexOf(b.subcategory)
+              : 0
+          )
+          .map(tile)
+          .join('');
+  $('#tiles').scrollTop = scrollTop;
+  if (focused)
+    [...$('#tiles').children]
+      .find(
+        (el) => el.dataset.asset === focused.dataset.asset && el.dataset.bg === focused.dataset.bg
+      )
+      ?.focus({ preventScroll: true });
+}
+function showTones() {
+  if (!$('#tones')) return;
+  const active = document.activeElement.closest('#tones [data-asset], #tones .shuffle');
+  const index = active ? [...$('#tones').children].indexOf(active) : -1;
+  $('#tones').innerHTML = toneSwatches(poseNumber(), state.body);
+  if (index >= 0) $('#tones').children[index]?.focus({ preventScroll: true });
+}
+function studio() {
+  showTiles();
+  showTones();
+  const firstPaint = draw();
+  let c = $('#character');
+  let drag = null;
+  c.onpointerdown = (e) => {
+    drag = [e.clientX - offset[0], e.clientY - offset[1]];
+    c.setPointerCapture(e.pointerId);
+  };
+  c.onpointermove = (e) => {
+    if (drag) {
+      offset = [e.clientX - drag[0], e.clientY - drag[1]];
+      view();
+    }
+  };
+  c.onpointerup = c.onpointercancel = () => (drag = null);
+  return firstPaint;
+}
+function view() {
+  if ($('#character'))
+    $('#character').style.transform = `translate(${offset[0]}px,${offset[1]}px) scale(${zoom})`;
+}
+let selected = new Set();
+function library() {
+  category = new URLSearchParams(location.search).get('category') || 'all';
+  if (!cats.slice(0, 5).includes(category)) category = 'all';
+  content.innerHTML = `<div class="library-caption"><h2>All the pieces</h2><span id="resultCount" role="status"></span></div><div class="bar"><input id="search" placeholder="Search artwork" aria-label="Search artwork"><select id="libcat" aria-label="Artwork category"><option value="all">All categories</option>${cats
+    .slice(0, 5)
+    .map((c) => `<option value="${c}">${labels[c]}</option>`)
+    .join(
+      ''
+    )}</select><select id="libsub" aria-label="Artwork type"><option value="all">All types</option>${Object.entries(
+    filters
+  )
+    .slice(1)
+    .map(([key, label]) => `<option value="${key}">${label}</option>`)
+    .join(
+      ''
+    )}</select><button data-action="zip">Download selected ZIP</button><button data-action="zipall">Download all ZIP</button></div><div class="tiles library" id="library"></div>`;
+  $('#libcat').value = category;
+  $('#search').value = new URLSearchParams(location.search).get('q') || '';
+  for (let id of ['search', 'libcat', 'libsub']) $('#' + id).oninput = libRender;
+  libRender();
+}
+function libRender() {
+  const searchable = (text) => text.toLowerCase().trim().replace(/([a-z])\s+(\d)/g, '$1$2');
+  let q = searchable($('#search').value),
+    c = $('#libcat').value,
+    s = $('#libsub').value;
+  const results = assets.filter(
+    (a) =>
+      (c === 'all' || a.category === c) &&
+      (s === 'all' || (s === 'outerwear' ? outerwear(a) : a.subcategory === s)) &&
+      searchable(`${a.name} ${a.category} ${a.subcategory}`).includes(q)
+  );
+  $('#resultCount').textContent =
+    `${results.length} illustration${results.length === 1 ? '' : 's'}`;
+  $('#library').innerHTML =
+    results
+      .map(
+        (a) =>
+          `<article class="asset-card"><button class="tile" data-preview="${a.id}"><img loading="lazy" decoding="async" src="${a.thumbnail}" alt="${esc(a.name)}">${esc(a.name)}</button><div class="asset-meta"><p class="muted">${a.backPath ? 'Two PNG layers · ZIP' : `${a.pose ? 'Pose ' + a.pose : 'Shared layer'} · PNG`}</p><label><input type="checkbox" data-check="${a.id}" ${selected.has(a.id) ? 'checked' : ''}> Select</label></div><div class="asset-actions"><button data-add="${a.id}">${a.category === 'clothing' && !fitsClothing(a, a.pose) ? 'Use on Pose 1' : 'Use piece'}</button><button data-download="${a.id}" aria-label="Download ${esc(a.name)}" title="Download">${icon('download')}</button><button data-favorite="${a.id}" aria-label="Save ${esc(a.name)}" title="Save">${icon('heart')}</button></div></article>`
+      )
+      .join('') ||
+    '<div class="empty-state"><h2>No matching pieces</h2><p>Try a different search or category.</p></div>';
+}
+function downloadPiece(asset) {
+  return asset.backPath ? zipFiles([asset], `${asset.id}.zip`) : download(asset.path, asset.path.split('/').pop());
+}
+async function zipFiles(list, name = 'peepol-components.zip') {
+  if (!list.length) return notice('Select some components first');
+  try {
+    const { zip } = await import('./zip.js');
+    blobDownload(await zip(list), name);
+  } catch {
+    notice('ZIP download failed');
+  }
+}
+const pendingPreviews = new WeakMap();
+const previewQueue = [];
+let activePreviews = 0;
+function loadPreviews() {
+  while (activePreviews < 2 && previewQueue.length) {
+    const target = previewQueue.shift();
+    if (!target.isConnected) continue;
+    activePreviews++;
+    compose(pendingPreviews.get(target))
+      .then((c) => {
+        if (target.isConnected) target.replaceChildren(c);
+      })
+      .catch(() => {
+        target.textContent = 'Preview unavailable';
+      })
+      .finally(() => {
+        activePreviews--;
+        loadPreviews();
+      });
+  }
+}
+const observer = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      previewQueue.push(target);
+    }
+    loadPreviews();
+  },
+  { rootMargin: '140px' }
+);
+function lazyPreview(el, state) {
+  pendingPreviews.set(el, state);
+  observer.observe(el);
+}
+function edit(s) {
+  if (persist(s)) location.href = 'studio.html';
+}
+function gallery() {
+  content.innerHTML = '<div class="tiles library lookbook" id="gallery"></div>';
+  for (let pose = 1; pose <= 6; pose++) {
+    let s = defaults();
+    s.body = pick('body', pose).id;
+    s.tops = pick('clothing', pose, 'tops')?.id;
+    s.bottoms = pick('clothing', pose, 'bottoms')?.id;
+    s.hair = assets.filter((a) => a.category === 'hair')[(pose * 2 - 2) % 15].id;
+    s.face = assets.filter((a) => a.category === 'face')[pose % 8].id;
+    s.tops = assets.filter(
+      (a) => a.category === 'clothing' && a.pose === pose && a.subcategory === 'tops'
+    )[pose - 1]?.id;
+    s.body = assets.filter((a) => a.category === 'body' && a.pose === pose)[(pose - 1) % 3].id;
+    let el = document.createElement('article');
+    el.innerHTML = `<div class="look-preview" role="img" aria-label="Pose ${pose} preview"></div><h3>Look ${pose}</h3>`;
+    for (let [label, fn] of [
+      ['Edit', () => edit(s)],
+      ['Download', () => exportImage(s)],
+      ['Save', () => save(s)],
+    ]) {
+      let b = document.createElement('button');
+      b.textContent = label;
+      b.onclick = fn;
+      el.append(b);
+    }
+    $('#gallery').append(el);
+    lazyPreview(el.firstElementChild, s);
+  }
+}
+async function collections() {
+  content.innerHTML =
+    '<div id="saved" class="tiles library lookbook" aria-busy="true"><p class="loading-copy" role="status">Opening your saved pieces…</p></div>';
+  try {
+    let items = await all();
+    $('#saved').replaceChildren();
+    if (!items.length)
+      $('#saved').innerHTML =
+        `<div class="empty-state"><div class="empty-art">${icon('save')}${icon('spark')}</div><h2>Your collection starts here.</h2><p>Save a character or favorite a component to keep it for later.</p><a class="button-link" href="studio.html">Make a character ${icon('arrow')}</a></div>`;
+    for (let item of items) {
+      let el = document.createElement('article');
+      const asset = find(item.asset);
+      const character = item.type === 'character';
+      el.innerHTML = `<div class="look-preview" role="img" aria-label="${esc(item.name)} preview">${asset ? `<img src="${asset.thumbnail}" loading="lazy" decoding="async" alt="">` : character ? '' : 'Preview unavailable'}</div><h3>${esc(item.name)}</h3>`;
+      let actions =
+        item.type === 'character'
+          ? [
+              ['Edit', () => edit(item.state)],
+              ['Download', () => exportImage(item.state)],
+              ['Duplicate', () => save(item.state)],
+            ]
+          : !asset
+            ? []
+            : [['Download', () => downloadPiece(asset)]];
+      actions.push(
+        [
+          'Rename',
+          async () => {
+            let n = prompt('New name', item.name);
+            if (n) {
+              item.name = n;
+              await store('readwrite', (o) => o.put(item));
+              collections();
+            }
+          },
+        ],
+        [
+          'Delete',
+          async () => {
+            if (confirm('Delete this saved item?')) {
+              await store('readwrite', (o) => o.delete(item.id));
+              collections();
+            }
+          },
+        ]
+      );
+      for (let [label, fn] of actions) {
+        let b = document.createElement('button');
+        b.textContent = label;
+        b.onclick = async () => {
+          try {
+            await fn();
+          } catch {
+            notice(`Could not ${label.toLowerCase()} this item.`);
+          }
+        };
+        el.append(b);
+      }
+      $('#saved').append(el);
+      if (character) lazyPreview(el.firstElementChild, item.state);
+    }
+  } catch {
+    $('#saved').innerHTML =
+      '<p class="loading-copy" role="status">Saved collections are unavailable in this browser.</p>';
+  } finally {
+    $('#saved').setAttribute('aria-busy', 'false');
+  }
+}
+async function showcase() {
+  content.innerHTML =
+    '<div class="bar"><label>Preview layout <select id="template">' +
+    [
+      'Website hero',
+      'About us',
+      'Mobile onboarding',
+      'Empty dashboard',
+      'Error page',
+      'Profile card',
+      'Blog illustration',
+      'Team member',
+    ]
+      .map((x) => `<option>${x}</option>`)
+      .join('') +
+    '</select></label><button id="dark" aria-pressed="false">Dark background</button></div><section class="preview" id="preview"><div><h2 id="previewTitle">Make something lovely.</h2><p id="previewText">A little illustration makes a big difference.</p><a href="studio.html">Edit your character →</a></div><canvas width="828" height="1296" aria-label="Your illustration" id="previewImg"></canvas></section>';
+  $('#template').onchange = () => {
+    let t = $('#template');
+    $('#previewTitle').textContent = [
+      'Make something lovely.',
+      'Meet our little team.',
+      'Welcome aboard!',
+      'Nothing here yet.',
+      'Oops, lost our way.',
+      'Hello, friend.',
+      'Notes from the studio',
+      'Meet the team',
+    ][t.selectedIndex];
+    $('#preview').style.maxWidth = t.selectedIndex === 2 ? '360px' : 'none';
+    $('#preview').style.flexDirection = [2, 5, 7].includes(t.selectedIndex) ? 'column' : 'row';
+  };
+  $('#dark').onclick = (e) =>
+    e.currentTarget.setAttribute('aria-pressed', $('#preview').classList.toggle('dark'));
+  $('#previewImg')
+    .getContext('2d')
+    .drawImage(await compose(state, false), 0, 0);
+}
+function showBackdropState() {
+  document.querySelectorAll('.backdrop-card').forEach((el) => {
+    const active = el.dataset.bg === state.background;
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-pressed', active);
+  });
+}
+
+let ready = false;
+async function start() {
+  try {
+    if (page !== 'backgrounds') {
+      const response = await fetch('data/assets.json');
+      if (!response.ok) throw Error('Artwork list unavailable');
+      assets = await response.json();
+    }
+    restore();
+    ready = true;
+    if ($('#character')) await studio();
+    else if (page === 'components') library();
+    else if (page === 'explore') gallery();
+    else if (page === 'collections') await collections();
+    else if (page === 'showcase') await showcase();
+    else if (page === 'backgrounds') showBackdropState();
+    app.querySelectorAll('[inert]').forEach((el) => (el.inert = false));
+  } catch {
+    const status = $('#stageStatus') || content?.querySelector('[role="status"]');
+    if (status) status.textContent = 'Artwork could not load. Refresh to try again.';
+    else notice('Artwork could not load. Refresh to try again.');
+  } finally {
+    if ($('#opening')?.open) $('#opening').close();
+  }
+}
+app.addEventListener('change', (e) => {
+  if (!ready) return;
+  if (e.target.id === 'eyeContrast') change((s) => (s.eyeContrast = e.target.value));
+  if (e.target.id === 'format')
+    $('#exportLabel').textContent = `Download ${e.target.selectedOptions[0].textContent}`;
+  if (e.target.dataset.check) {
+    let id = e.target.dataset.check;
+    e.target.checked ? selected.add(id) : selected.delete(id);
+  }
+});
+app.addEventListener('click', async (e) => {
+  let b = e.target.closest('button');
+  if (!b) return;
+  if (!ready) return;
+  let d = b.dataset;
+  if (d.asset) select(find(d.asset));
+  if (d.cat) {
+    category = d.cat;
+    filter = 'all';
+    $('#tiles').scrollTop = 0;
+    showTiles();
+  }
+  if (d.filter) {
+    filter = d.filter;
+    $('#tiles').scrollTop = 0;
+    showTiles();
+  }
+  if (d.bg) {
+    change((s) => (s.background = d.bg));
+    showBackdropState();
+    notice('Background selected');
+  }
+  if (d.download) await downloadPiece(find(d.download));
+  if (d.preview) {
+    let a = find(d.preview),
+      dlg = document.createElement('dialog');
+    dlg.innerHTML = `<h3>${esc(a.name)}</h3><img src="${a.thumbnail}" alt="" style="width:240px;height:260px;object-fit:contain"><p>828 × 1296 · ${a.backPath ? 'Two PNG layers' : 'PNG'} · <a href="license.html">Peepol Artwork License</a></p><form method="dialog"><button>Close</button></form>`;
+    document.body.append(dlg);
+    dlg.onclose = () => dlg.remove();
+    dlg.showModal();
+  }
+  if (d.add) {
+    let a = find(d.add);
+    if (a.category === 'clothing' && !fitsClothing(a, a.pose)) a = clothingVariant(assets, a, 1);
+    if (a.category === 'accessories' && !layerOffset(a, poseNumber())) {
+      select(
+        assets.find(
+          (x) => x.category === 'body' && x.pose === 1 && x.tone === find(state.body).tone
+        )
+      );
+    }
+    if (a.pose && a.category !== 'body' && a.pose !== find(state.body).pose) {
+      let body = assets.find(
+        (x) => x.category === 'body' && x.pose === a.pose && x.tone === find(state.body).tone
+      );
+      if (body) select(body);
+    }
+    if (!Object.values(state).flat().includes(a.id)) select(a);
+    edit(state);
+  }
+  if (d.favorite) {
+    let a = find(d.favorite);
+    try {
+      await store('readwrite', (o) =>
+        o.put({ id: a.id, name: a.name, type: 'asset', asset: a.id })
+      );
+      notice('Component saved');
+    } catch {
+      notice('Storage unavailable');
+    }
+  }
+  switch (d.action) {
+    case 'undo':
+      if (past.length) {
+        future.push(state);
+        state = past.pop();
+        update();
+      }
+      break;
+    case 'redo':
+      if (future.length) {
+        past.push(state);
+        state = future.pop();
+        update();
+      }
+      break;
+    case 'reset':
+      change((s) => {
+        for (let k of Object.keys(s)) delete s[k];
+        Object.assign(s, defaults());
+      });
+      break;
+    case 'random':
+      change((s) => {
+        let rand = (a) => a[Math.floor(Math.random() * a.length)];
+        let pose = find(s.body).pose;
+        delete s['full body'];
+        for (let k of ['tops', 'bottoms', 'hair', 'face'])
+          s[k] = rand(
+            assets.filter(
+              (a) => (a.category === k || a.subcategory === k) && (!a.pose || a.pose === pose)
+            )
+          )?.id;
+      });
+      break;
+    case 'plus':
+      zoom = Math.min(3, zoom + 0.2);
+      view();
+      break;
+    case 'minus':
+      zoom = Math.max(0.5, zoom - 0.2);
+      view();
+      break;
+    case 'fit':
+      zoom = 1;
+      offset = [0, 0];
+      view();
+      break;
+    case 'fullscreen':
+      if (document.fullscreenElement) document.exitFullscreen();
+      else $('#stage').requestFullscreen?.();
+      break;
+    case 'export':
+      try {
+        await exportImage();
+      } catch {
+        notice('Could not export the illustration. Please try again.');
+      }
+      break;
+    case 'save':
+      save();
+      break;
+    case 'json':
+      blobDownload(
+        new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }),
+        'peepol.json'
+      );
+      break;
+    case 'zip':
+      zipFiles(assets.filter((a) => selected.has(a.id)));
+      break;
+    case 'zipall':
+      zipFiles(assets);
+      break;
+  }
+});
+start();

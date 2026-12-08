@@ -1,0 +1,18 @@
+# Keep the public README and licenses; leave project notes local.
+*.md
+!/README.md
+!LICENSE*.md
+!*-LICENSE.md
+
+# Local tooling, cache and deployment files
+.vscode/
+.impeccable/
+.vercel/
+node_modules/
+__pycache__/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+/sitemap.xml

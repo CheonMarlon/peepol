@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="1296" viewBox="0 0 828 1296">
+  <defs><g id="fruit"><path d="M0-12q7-30 24-20-6 15-24 20" fill="#7b9366"/><path d="M0-6c-39-25-48 23-24 44q11 11 24 0 18 10 28-6c23-33 4-56-28-38" fill="#c77b61" stroke="#a05c45" stroke-width="3"/><path d="M-21 1q-11 5-10 17" stroke="#efd1a1" stroke-width="3" fill="none" stroke-linecap="round"/></g><pattern id="paper" width="54" height="67" patternUnits="userSpaceOnUse"><path d="m11 7 1 0m22 39 2-1m12 19 1 1" stroke="#787950" opacity=".28"/></pattern></defs>
+  <path fill="#eee4be" d="M0 0h828v1296H0z"/><path fill="#d6d6a1" d="M0 817q225-190 421-53t407-43v575H0z"/><path fill="#aeb788" d="M0 997q159-172 370-54t458-21v374H0z"/><path fill="#c5c69a" d="M249 1296q60-131 205-192 175-75 307-119-119 78-150 168-19 63 23 143z"/>
+  <path d="M22 842Q125 569 84 348 67 253 14 192l37-72q152 121 127 365 69-142 142-190l22 30q-127 110-164 256-12 150-69 261zM828 915q-90-158-109-328-12-107-91-165l17-59q73 42 107 134l76-133z" fill="#937253"/>
+  <path d="M0 0h455q27 102-46 157 13 71-65 106-16 67-123 60-106 57-152-20L0 323z" fill="#9eae7d"/><path d="M0 0h311q-14 74-79 109-20 76-127 70L0 232z" fill="#81986f"/><path d="M828 178v313q-93 63-164-2-82-5-103-81-27-73 45-101 55-123 222-129z" fill="#a7b285"/>
+  <use href="#fruit" x="107" y="240"/><use href="#fruit" x="217" y="155"/><use href="#fruit" x="315" y="243"/><use href="#fruit" x="651" y="384"/><use href="#fruit" x="775" y="302"/>
+  <path d="M27 1127q88-51 164-36m531-15q49-28 99-27M102 1213q49-26 104-27" fill="none" stroke="#839369" stroke-width="4" stroke-linecap="round"/><path d="M0 0h828v1296H0z" fill="url(#paper)"/>
+</svg>

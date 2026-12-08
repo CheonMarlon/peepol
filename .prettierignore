@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+assets/
+references/
+.git/
+.vercel/
+**/*.min.js
+**/*.min.css

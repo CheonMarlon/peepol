@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "buildCommand": "node scripts/build-pages.mjs",
+  "outputDirectory": ".",
+  "cleanUrls": false,
+  "redirects": [{ "source": "/index.html", "destination": "/", "permanent": true }]
+}

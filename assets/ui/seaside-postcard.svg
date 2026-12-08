@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="1296" viewBox="0 0 828 1296">
+  <defs><pattern id="grain" width="75" height="67" patternUnits="userSpaceOnUse"><path d="m12 11 2 1m45 22 2-1m-23 27 2 1" stroke="#6d7369" opacity=".32" stroke-linecap="round"/></pattern></defs>
+  <path fill="#c8dfdc" d="M0 0h828v1296H0z"/><circle cx="625" cy="212" r="93" fill="#f8d99a"/>
+  <path d="M-20 260h350q-17-52-82-45-16-51-78-46-64-104-133-35-42-16-57 15z" fill="#f8f0df"/>
+  <path d="M0 483q113 14 239-17t268 8q171 30 321-36v858H0z" fill="#91bcb9"/>
+  <path d="M0 650q116-34 252 11t279 3q158-61 297-40v672H0z" fill="#73aaa9"/>
+  <path d="M0 876q153-39 288 7t284-22q134-63 256-24v459H0z" fill="#f7eed8"/>
+  <path d="M0 912q147-38 282 8t292-14q147-68 254-30v420H0Z" fill="#ebcfa2"/>
+  <path d="M38 575q85-27 158 2m373 146q103-29 205-21M70 782q53-9 87-4m361 245q108-30 234-26M68 1161q104 23 168-3" fill="none" stroke="#fcf0db" stroke-width="4" stroke-linecap="round"/>
+  <path d="M54 1170q60-130 133-150-12 66-133 150m14 33q13-104 13-164-52 66-13 164m712-52q-22-120-79-139 27 87 79 139" fill="#9c9e70"/>
+  <path d="M0 0h828v1296H0z" fill="url(#grain)"/><rect x="19" y="19" width="790" height="1258" rx="5" fill="none" stroke="#fff3dc" stroke-width="5" opacity=".8"/>
+</svg>
