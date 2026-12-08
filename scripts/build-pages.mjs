@@ -132,9 +132,25 @@ const worktable = (home) => `<section class="hero" aria-label="Paper doll workta
     <canvas id="character" width="828" height="1296" aria-label="Character preview"></canvas><p id="stageStatus" role="status"></p>
     <div class="tools zoom" inert>${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}${tool('fit', 'Fit to canvas')}</div>
   </div><div class="bar tone-bar" id="tones" inert>${toneSwatches(1, base.id)}</div></div>
-  <div class="wardrobe-column" inert><section class="panel" aria-label="Wardrobe"><div class="tabs" id="tabs">${wardrobeTabs}</div><div id="wardrobeControls"><div class="filters" id="filters">${wardrobeFilters}</div><label class="eye-control" hidden>Eye contrast <select id="eyeContrast"><option value="auto">Auto</option><option value="force-original">Original</option><option value="lighter">Lighter</option></select></label><p class="fit-note" id="fitNote" hidden></p></div><div class="tiles" id="tiles">${initialTiles}</div></section>
+  <div class="wardrobe-column" inert><section class="panel" aria-label="Wardrobe"><div class="tabs" id="tabs">${wardrobeTabs}</div><div id="wardrobeControls"><div class="filters" id="filters">${wardrobeFilters}</div><label class="eye-control" hidden>Eye contrast <select id="eyeContrast"><option value="auto">Auto</option><option value="force-original">Original</option><option value="lighter">Lighter</option></select></label><p class="fit-note" id="fitNote" hidden></p><div id="pieceColors" hidden></div></div><div class="tiles" id="tiles">${initialTiles}</div></section>
     <div class="bar export-bar"><button class="primary" data-action="open-export" aria-haspopup="dialog">${icon('download')} <span id="exportLabel">Download PNG</span></button><button class="save-button" data-action="save" aria-haspopup="dialog">${icon('save')} Save Set</button></div>
   </div>
+  <dialog id="colorDialog" class="export-dialog color-dialog" aria-labelledby="colorTitle" aria-describedby="colorIntro">
+    <h2 id="colorTitle">Custom color</h2>
+    <p id="colorIntro">Drag the sliders to see the color on your character.</p>
+    <form id="colorForm">
+      <div class="color-layout">
+        <figure class="export-preview color-preview"><div class="export-mat"><canvas id="colorPreview" width="828" height="1296" role="img" aria-label="Live character preview"></canvas></div><figcaption id="colorPreviewStatus" role="status">Live preview</figcaption></figure>
+        <div class="color-dials">
+          <label>Hue <input type="range" id="colorHue" min="0" max="360" autofocus></label>
+          <label>Saturation <input type="range" id="colorSat" min="0" max="100"></label>
+          <label>Lightness <input type="range" id="colorLight" min="0" max="100"></label>
+          <label for="colorHex">Hex color</label><div class="color-hex"><span id="colorChip" aria-hidden="true"></span><input id="colorHex" type="text" maxlength="7" pattern="#[0-9A-Fa-f]{6}" required spellcheck="false" autocomplete="off"></div>
+        </div>
+      </div>
+      <div class="color-footer"><button type="button" id="cancelColor">Cancel</button><button type="submit" class="primary" id="applyColor">Apply color</button></div>
+    </form>
+  </dialog>
   <dialog id="exportDialog" class="export-dialog" aria-labelledby="exportTitle" aria-describedby="exportIntro">
     <form method="dialog"><button class="export-close" autofocus aria-label="Close export preview">${icon('close')}</button></form>
     <h2 id="exportTitle">Take your Peepol home</h2>

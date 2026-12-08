@@ -95,6 +95,6 @@ export function toneSwatches(pose, active) {
         return `<button data-asset="${id}" aria-label="${name} skin tone" data-tip="${name} skin tone" aria-pressed="${id === active}" class="${id === active ? 'active' : ''}"><span class="swatch" style="--tone:${color}"></span></button>`;
       })
       .join('') +
-    `<button class="shuffle" data-action="random" data-tip="Shuffle outfit" aria-label="Shuffle outfit">${icon('random')}<span>Shuffle</span></button>`
+    `<button class="shuffle" data-action="random" data-tip="Shuffle appearance" aria-label="Shuffle appearance">${icon('random')}<span>Shuffle</span></button>`
   );
 }

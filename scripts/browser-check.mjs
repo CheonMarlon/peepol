@@ -17,7 +17,7 @@ try {
   const tab = (key) => page.locator(`#tabs [data-cat="${key}"]`).click();
   const pose = async (n) => {
     await page.locator('.side [data-cat="body"]').click();
-    await asset(`body-position-black-p${n}-black`).click();
+    await page.locator(`#tiles [data-pose="${n}"]`).click();
   };
   const pixel = (x, y) =>
     page
@@ -67,6 +67,15 @@ try {
   await page.getByRole('button', { name: 'Light skin tone' }).click();
   await page.getByRole('button', { name: 'Warm skin tone' }).click();
   for (const button of toneButtons) assert(await button.evaluate((el) => el.isConnected));
+  await pose(2);
+  assert.equal((await savedState()).body, 'body-position-brown-p2-brown');
+  const positions = page.locator('#tiles [data-pose]');
+  assert.equal(await positions.count(), 6);
+  assert.equal(await positions.nth(1).getAttribute('aria-pressed'), 'true');
+  assert(await positions.locator('img').evaluateAll((imgs) =>
+    imgs.every((img) => getComputedStyle(img).filter.includes('grayscale(1)'))));
+  await pose(1);
+  await page.getByRole('button', { name: 'Deep skin tone' }).click();
   await tab('accessories');
   await asset('accessories-bracelet').click();
   await asset('accessories-glasses-1').click();
@@ -174,6 +183,86 @@ try {
   }
   await asset(jeans(1)).click();
   await pose(5);
+  await tab('clothing');
+  await asset('clothes-tops-top3-p5-top3').click();
+  const rgbAt = (selector, x, y, expected) => page.waitForFunction(({ selector, x, y, expected }) =>
+    document.querySelector(selector)?.getContext('2d').getImageData(x, y, 1, 1).data
+      .every((v, i) => v === expected[i]), { selector, x, y, expected });
+  const shirtFill = [431, 684];
+  const originalShirt = [212, 236, 252, 255];
+  await page.getByText('Original school colors are locked.').waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Custom School uniform color' }).count(), 0);
+  await page.evaluate(() => {
+    const state = JSON.parse(sessionStorage.peepol);
+    state.colors.top3 = '#5b3c96';
+    sessionStorage.peepol = JSON.stringify(state);
+  });
+  await page.reload();
+  await rgbAt('#character', ...shirtFill, originalShirt);
+  await asset('clothes-bottoms-bottom4-p5-bottom4').click();
+  await page.getByLabel('Piece to recolor').selectOption('top3');
+  await page.getByText('Original school colors are locked.').waitFor();
+  assert(!(await page.getByLabel('Custom Bottom 4 color').isVisible()));
+  await page.getByLabel('Piece to recolor').selectOption('bottom4');
+  assert(await page.getByLabel('Custom Bottom 4 color').isVisible());
+
+  const cloth = (n) => `clothes-full-body-cloth4-p${n}-cloth4`;
+  await asset(cloth(5)).click();
+  const fabric = [331, 710];
+  const originalFabric = [65, 73, 78, 255];
+  const customFabric = [91, 60, 150, 255];
+  const highlight = [452, 843];
+  const inset = [361, 710];
+  await rgbAt('#character', ...fabric, originalFabric);
+  const highlightBefore = await pixel(...highlight);
+  const insetBefore = await pixel(...inset);
+  const transparentBefore = await pixel(0, 0);
+  const rose = page.getByRole('button', { name: 'Cloth 4: Rose' });
+  await rose.focus();
+  await page.keyboard.press('Enter');
+  await rgbAt('#character', ...fabric, [190, 119, 119, 255]);
+  assert.equal(await rose.getAttribute('aria-pressed'), 'true');
+  const custom = page.getByRole('button', { name: 'Custom Cloth 4 color' });
+  await custom.click();
+  const picker = page.getByRole('dialog', { name: 'Custom Cloth 4 color' });
+  const roseFabric = [190, 119, 119, 255];
+  await rgbAt('#colorPreview', ...fabric, roseFabric);
+  const hue = await picker.getByLabel('Hue').boundingBox();
+  await page.mouse.move(hue.x + 10, hue.y + hue.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(hue.x + hue.width * 0.68, hue.y + hue.height / 2, { steps: 5 });
+  await page.waitForFunction(([x, y]) => {
+    const [r, , b] = document.querySelector('#colorPreview').getContext('2d').getImageData(x, y, 1, 1).data;
+    return b > r + 20;
+  }, fabric);
+  assert.deepEqual(await pixel(...fabric), roseFabric);
+  assert.equal((await savedState()).colors.cloth4, '#be7777');
+  await page.mouse.up();
+  await picker.getByRole('button', { name: 'Cancel' }).click();
+  await picker.waitFor({ state: 'hidden' });
+  assert(await custom.evaluate((el) => el === document.activeElement));
+  await custom.click();
+  await picker.getByLabel('Hex color').fill('#5b3c96');
+  await rgbAt('#colorPreview', ...fabric, customFabric);
+  await picker.getByRole('button', { name: 'Apply color' }).click();
+  await rgbAt('#character', ...fabric, customFabric);
+  await page.locator('[data-action=undo]').click();
+  await rgbAt('#character', ...fabric, roseFabric);
+  await page.locator('[data-action=redo]').click();
+  await rgbAt('#character', ...fabric, customFabric);
+  const tinted = await pixel(...highlight);
+  assert(highlightBefore[2] - highlightBefore[0] < 20);
+  assert(tinted[0] > customFabric[0] && tinted[2] - tinted[1] > 60 && tinted[3] === highlightBefore[3]);
+  assert.deepEqual(await pixel(...inset), insetBefore);
+  assert.deepEqual(await pixel(0, 0), transparentBefore);
+  await page.getByRole('button', { name: 'Reset Cloth 4 to original color' }).click();
+  await rgbAt('#character', ...fabric, originalFabric);
+  assert.deepEqual(await pixel(...highlight), highlightBefore);
+  await page.locator('[data-action=undo]').click();
+  await rgbAt('#character', ...fabric, customFabric);
+  await pose(3);
+  await pose(5);
+  assert.equal((await savedState()).colors.cloth4, '#5b3c96');
   const openExport = page.locator('[data-action="open-export"]');
   const exportModal = page.getByRole('dialog', { name: 'Take your Peepol home' });
   assert(!(await exportModal.isVisible()));
@@ -226,6 +315,7 @@ try {
   await go('collections');
   await wait(() => document.querySelector('#saved canvas'));
   const original = page.locator('#saved article').filter({ hasText: 'Sitting, lighter eyes' });
+  await rgbAt('#saved canvas', ...highlight, tinted);
   await original.getByRole('button', { name: 'Duplicate', exact: true }).click();
   await saveModal.getByLabel('Set name').fill('Sitting copy');
   await saveModal.getByRole('button', { name: 'Save Set' }).click();
@@ -233,6 +323,8 @@ try {
   await original.getByRole('button', { name: 'Edit', exact: true }).click();
   await wait(() => document.querySelector('.stage.painted'));
   assert.equal((await savedState()).eyeContrast, 'lighter');
+  assert.equal((await savedState()).colors.cloth4, '#5b3c96');
+  assert.deepEqual(await pixel(...highlight), tinted);
   await go('showcase');
   await wait(
     () =>
@@ -361,6 +453,7 @@ try {
   await page.locator(`[data-add="${hair}"]`).click();
   await wait(() => document.querySelector('.stage.painted'));
   await pose(1);
+  await page.getByRole('button', { name: 'Deep skin tone' }).click();
   await tab('hair');
   assert.equal(await asset(hair).getAttribute('aria-pressed'), 'true');
   await tab('accessories');
@@ -373,8 +466,20 @@ try {
     const ctx = document.querySelector('#character').getContext('2d');
     return samples.every(([x, y], i) => ctx.getImageData(x, y, 1, 1).data.every((c, j) => c === colors[i][j]));
   }, { samples, colors });
+  await tab('hair');
+  await page.getByRole('button', { name: 'Custom Hair 16 color' }).click();
+  const hairPicker = page.getByRole('dialog', { name: 'Custom Hair 16 color' });
+  await hairPicker.getByLabel('Hex color').fill('#336699');
+  await rgbAt('#colorPreview', ...samples[0], [51, 102, 153, 255]);
+  await hairPicker.getByRole('button', { name: 'Apply color' }).click();
+  const customHair = [51, 102, 153, 255];
+  await rgbAt('#character', ...samples[0], customHair);
+  await rgbAt('#character', ...samples[2], customHair);
+  assert.deepEqual(await pixel(...samples[1]), colors[1]);
+  assert.deepEqual(await pixel(...samples[3]), colors[3]);
   await openExport.click();
   await page.getByText('828 × 1296 px', { exact: true }).waitFor();
+  await rgbAt('#exportPreview', ...samples[0], customHair);
   const pngEvent = page.waitForEvent('download');
   await page.locator('[data-action="export"]').click();
   const png = await pngEvent;
@@ -390,7 +495,7 @@ try {
     ctx.drawImage(img, 0, 0);
     return samples.map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data]);
   }, { b64, samples });
-  assert.deepEqual(exported, colors);
+  assert.deepEqual(exported, [customHair, colors[1], customHair, colors[3]]);
   await page.keyboard.press('Escape');
 
   const bottomId = (bottom, n) => `clothes-bottoms-bottom${bottom}-p${n}-bottom${bottom}`;
@@ -403,9 +508,39 @@ try {
     await tab('clothing');
     assert.equal(await asset(bottomId(bottom, to)).getAttribute('aria-pressed'), 'true');
   }
+  // Exercise the two outfit paths and all skin tones with a repeatable shuffle sequence.
+  const shuffled = await page.evaluate(() => {
+    const random = Math.random;
+    let seed = 42;
+    Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+    try {
+      return Array.from({ length: 30 }, () => {
+        document.querySelector('[data-action=random]').click();
+        return JSON.parse(sessionStorage.peepol);
+      });
+    } finally {
+      Math.random = random;
+    }
+  });
+  assert.equal(new Set(shuffled.map((s) => s.body)).size, 3);
+  assert(new Set(shuffled.map((s) => s.hair)).size > 1);
+  assert(new Set(shuffled.map((s) => s.face)).size > 1);
+  assert(shuffled.some((s) => s['full body']) && shuffled.some((s) => s.tops));
+  for (const s of shuffled) {
+    assert(s.body.includes('-p6-'));
+    assert(s['full body'] ? !s.tops && !s.bottoms : s.tops && s.bottoms);
+    const outfit = [s['full body'], s.tops, s.bottoms].filter(Boolean);
+    assert(outfit.every((id) => id.includes('-p6-')));
+    assert(s.accessories.length <= 1 && s.accessories.every((id) => !/bracelet|arm-crystal/.test(id)));
+    assert(Object.keys(s.colors).every((key) => [s.hair, ...outfit].some((id) => id.endsWith(`-${key}`))));
+    assert(!s.colors.top3, 'Shuffle recolored the school uniform');
+  }
+  assert(shuffled.some((s) => Object.keys(s.colors).length > 1));
+  await page.locator('[data-action=undo]').click();
+  assert.deepEqual(await savedState(), shuffled.at(-2));
   assert.deepEqual(errors, []);
   console.log(
-    'PASS: nine routes at two widths; keyboard menu and search; intro dismissal; pose, outfit, accessory and eye checks; PNG/WebP; saved previews; illustrated backdrop; lazy gallery; loading fallbacks; new thumbnails, layered Hair 16 export and ZIP, and new bottoms across poses.'
+    'PASS: responsive routes, navigation, loading fallbacks, independent poses and tones, eyes, outfit and accessory fit, recoloring and reset, compatible shuffle, saved colors, PNG/WebP, layered hair and ZIP, illustrated backdrops, and lazy gallery.'
   );
 } finally {
   await browser.close();

@@ -1,5 +1,6 @@
 import { icon } from './icons.js';
 import { clothingVariant, layerOffset, frameCrop, faceInk } from './fitting.js';
+import { originalPaint, paintKey, recolor, styleKey, swatches, toHex, toHsl, validColor } from './colors.js';
 import {
   cats,
   labels,
@@ -31,6 +32,7 @@ let assets = [];
 const defaults = () => ({
   body: 'body-position-brown-p1-brown',
   accessories: [],
+  colors: {},
   eyeContrast: 'auto',
   background: 'transparent',
 });
@@ -59,6 +61,7 @@ let past = [],
   future = [],
   category = 'clothing',
   filter = 'all',
+  colorPiece,
   zoom = 1,
   offset = [0, 0],
   renderVersion = 0;
@@ -110,6 +113,7 @@ function update() {
   }
 }
 function select(a) {
+  if (a.category === 'clothing' || a.category === 'hair') colorPiece = styleKey(a);
   change((s) => {
     if (a.category === 'body') {
       s.body = a.id;
@@ -139,6 +143,40 @@ function select(a) {
       s[k] = s[k] === a.id ? null : a.id;
     }
   });
+}
+function shuffle(s) {
+  const rand = (items) => items[Math.floor(Math.random() * items.length)];
+  const pose = find(s.body).pose;
+  const pieces = (category, subcategory) => assets.filter((a) =>
+    a.category === category && (!a.pose || a.pose === pose) &&
+    (!subcategory || a.subcategory === subcategory) && layerOffset(a, pose));
+  s.body = rand(pieces('body')).id;
+  s.hair = rand(pieces('hair')).id;
+  s.face = rand(pieces('face')).id;
+  const accent = rand([null, ...pieces('accessories').filter((a) =>
+    /^accessories-(glasses-|earrings|freckles)/.test(a.id))]);
+  s.accessories = accent ? [accent.id] : [];
+  delete s.tops;
+  delete s.bottoms;
+  delete s['full body'];
+  const top = rand(pieces('clothing', 'tops'));
+  // Pair separates that fit together, including on the seated pose.
+  const matches = { top1: [1, 3, 5], top2: [2, 4], top3: [1, 3, 5], top4: [1, 2, 4, 5], top5: [1, 3, 5], top6: [2, 4] };
+  const bottom = rand(pieces('clothing', 'bottoms').filter((a) =>
+    matches[styleKey(top)]?.some((n) => styleKey(a) === `bottom${n}`)));
+  if (bottom && Math.random() < 0.65) {
+    s.tops = top.id;
+    s.bottoms = bottom.id;
+  } else s['full body'] = rand(pieces('clothing', 'full body')).id;
+
+  s.colors = {};
+  for (const id of [s.hair, s.tops, s.bottoms, s['full body']]) {
+    const a = find(id);
+    const key = paintKey(a);
+    if (!key) continue;
+    const color = rand([null, ...Object.values(swatches(a))]);
+    if (color) s.colors[key] = color;
+  }
 }
 function image(a, priority = 'auto') {
   if (!cache.has(a.id))
@@ -201,7 +239,7 @@ async function compose(s = state, bg = true, target, isCurrent) {
   const hair = find(s.hair);
   if (hair?.backPath) {
     pending.unshift(image({ id: hair.backPath, path: hair.backPath })
-      .then((img) => [hair, img, layerOffset(hair, pose)]));
+      .then((img) => [hair, img, layerOffset(hair, pose), true]));
   }
   const path = bg && backdropArt[s.background];
   const [layers, texture] = await Promise.all([
@@ -221,9 +259,11 @@ async function compose(s = state, bg = true, target, isCurrent) {
     ctx.fillRect(0, 0, 828, 1296);
     if (texture) ctx.drawImage(texture, 0, 0, 828, 1296);
   }
-  for (const [a, img, at] of layers) {
+  for (const [a, img, at, back] of layers) {
+    const key = paintKey(a);
     ctx.drawImage(
-      a.category === 'face' ? faceInk(a, img, faceColor(s)) : img,
+      a.category === 'face' ? faceInk(a, img, faceColor(s))
+        : recolor(img, key, s.colors?.[key], back ? null : a.bounds),
       ...at
     );
   }
@@ -350,6 +390,10 @@ function save(s = state) {
 }
 const poseNumber = () => find(state.body).pose;
 function tile(a) {
+  if (a.category === 'body') {
+    const pressed = a.pose === poseNumber();
+    return `<button class="tile${pressed ? ' active' : ''}" data-pose="${a.pose}" aria-pressed="${pressed}"><img loading="lazy" decoding="async" src="${a.thumbnail}" alt=""><span>Pose ${a.pose}</span></button>`;
+  }
   const selected = Object.values(state).flat().includes(a.id);
   const poseOneOnly = a.category === 'accessories' && !layerOffset(a, poseNumber());
   const hint = poseOneOnly ? 'Pose 1 only' : '';
@@ -359,6 +403,122 @@ function tile(a) {
 function setPressed(button, pressed) {
   button.classList.toggle('active', pressed);
   button.setAttribute('aria-pressed', pressed);
+}
+function showColors() {
+  const controls = $('#pieceColors');
+  const ids = category === 'hair' ? [state.hair] : category === 'clothing'
+    ? [state['full body'], state.tops, state.bottoms] : [];
+  const pieces = ids.map(find).filter((a) => (paintKey(a) || styleKey(a) === 'top3') && (
+    category === 'hair' || filter === 'all' || (filter === 'outerwear' ? outerwear(a) : a.subcategory === filter)
+  ));
+  const key = pieces.map(styleKey).join('/');
+  controls.hidden = !key;
+  const active = pieces.find((a) => styleKey(a) === colorPiece) || pieces[0];
+  const labelFor = (a) => styleKey(a) === 'top3' ? 'School uniform'
+    : esc(a.name.replace(/^P\d+ /, '').replace(/([a-z])(\d)/i, '$1 $2'));
+  if (controls.dataset.pieces !== key) {
+    controls.dataset.pieces = key;
+    controls.innerHTML = !active ? '' : `<div class="color-heading"><div class="color-title"><strong>Piece color</strong><output class="color-status"></output></div>
+      ${pieces.length > 1 ? `<select id="colorPiece" aria-label="Piece to recolor">${pieces.map((a) =>
+        `<option value="${styleKey(a)}">${labelFor(a)}</option>`).join('')}</select>` : `<span>${labelFor(active)}</span>`}
+      </div>${pieces.map((a) => {
+      const k = paintKey(a);
+      if (!k) return `<p class="color-locked" data-palette="top3">${icon('lock')} Original school colors are locked.</p>`;
+      const label = labelFor(a);
+      return `<div class="color-options" data-palette="${k}" role="group" aria-label="${label} colors">
+        <div class="color-swatches">${Object.entries(swatches(a)).map(([name, color]) => `<button type="button" data-paint="${k}" data-color="${color}" aria-label="${label}: ${name}" title="${name}"><span class="swatch" style="--tone:${color}">${icon('check')}</span></button>`).join('')}</div>
+        <div class="color-actions"><button type="button" class="custom-color" data-custom-paint="${k}" aria-label="Custom ${label} color" aria-haspopup="dialog"><span aria-hidden="true"></span>Custom</button>
+        <button type="button" data-paint="${k}" aria-label="Reset ${label} to original color" class="original-color">Reset</button></div>
+      </div>`;
+    }).join('')}`;
+  }
+  if (!active) return;
+  if ($('#colorPiece')) $('#colorPiece').value = styleKey(active);
+  const output = controls.querySelector('output');
+  output.hidden = !paintKey(active);
+  for (const palette of controls.querySelectorAll('[data-palette]')) {
+    palette.hidden = palette.dataset.palette !== styleKey(active);
+    if (palette.hidden || !paintKey(active)) continue;
+    const k = paintKey(active);
+    const color = state.colors?.[k];
+    const current = validColor(color);
+    palette.querySelector('.custom-color').style.setProperty('--color-chip', current ? color : originalPaint(k));
+    palette.querySelector('.original-color').setAttribute('aria-disabled', !current);
+    for (const button of palette.querySelectorAll('[data-color]')) setPressed(button, color === button.dataset.color);
+    const preset = Object.entries(swatches(active)).find(([, value]) => value === color);
+    const status = preset?.[0] || (current ? color.toUpperCase() : 'Original');
+    if (output.value !== status) output.value = status;
+  }
+}
+function setColor(key, color) {
+  if ((state.colors?.[key] || '') === color) return;
+  change((s) => {
+    s.colors = { ...s.colors };
+    if (validColor(color)) s.colors[key] = color;
+    else delete s.colors[key];
+  });
+}
+function openColorPicker(button) {
+  const key = button.dataset.customPaint;
+  const original = state.colors?.[key];
+  const dialog = $('#colorDialog');
+  const form = $('#colorForm');
+  const preview = $('#colorPreview');
+  const status = $('#colorPreviewStatus');
+  const hex = $('#colorHex');
+  const dials = [$('#colorHue'), $('#colorSat'), $('#colorLight')];
+  const apply = $('#applyColor');
+  const startingColor = validColor(original) ? original : originalPaint(key);
+  let frame, version = 0, draft = null;
+  $('#colorTitle').textContent = button.getAttribute('aria-label');
+  const syncDials = (color) => toHsl(color).forEach((v, i) => { dials[i].value = v; });
+  const refresh = () => {
+    const current = ++version;
+    const color = draft ?? startingColor;
+    const [h, s, l] = dials.map((dial) => dial.valueAsNumber);
+    dialog.style.setProperty('--picker-hue', h);
+    dialog.style.setProperty('--picker-sat', `${s}%`);
+    dialog.style.setProperty('--picker-light', `${l}%`);
+    $('#colorChip').style.backgroundColor = color;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(async () => {
+      const isCurrent = () => dialog.open && current === version;
+      const sample = draft === null ? state : { ...state, colors: { ...state.colors, [key]: color } };
+      try {
+        await compose(sample, true, preview, isCurrent);
+        if (isCurrent() && status.textContent !== 'Live preview') status.textContent = 'Live preview';
+      } catch {
+        if (isCurrent()) status.textContent = 'Preview unavailable';
+      }
+    });
+  };
+  hex.value = startingColor;
+  syncDials(startingColor);
+  apply.disabled = false;
+  status.textContent = 'Loading preview…';
+  preview.getContext('2d').clearRect(0, 0, preview.width, preview.height);
+  form.oninput = ({ target }) => {
+    if (target === hex) {
+      apply.disabled = !validColor(hex.value);
+      if (apply.disabled) return;
+      draft = hex.value.toLowerCase();
+      syncDials(draft);
+    } else if (dials.includes(target)) {
+      draft = toHex(...dials.map((dial) => dial.valueAsNumber));
+      hex.value = draft;
+      apply.disabled = false;
+    } else return;
+    refresh();
+  };
+  $('#cancelColor').onclick = () => dialog.close();
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    dialog.close();
+    if (draft !== null) setColor(key, draft);
+  };
+  dialog.onclose = () => { version++; cancelAnimationFrame(frame); };
+  dialog.showModal();
+  refresh();
 }
 function showTiles() {
   const tiles = $('#tiles');
@@ -377,11 +537,13 @@ function showTiles() {
   $('#eyeContrast').value = ['lighter', 'force-original'].includes(state.eyeContrast) ? state.eyeContrast : 'auto';
   $('#fitNote').hidden = category !== 'accessories' || poseNumber() === 1;
   $('#fitNote').textContent = 'Bracelet and Arm Crystal fit Pose 1 only.';
+  showColors();
   const key = `${category}/${filter}/${['clothing', 'accessories'].includes(category) ? poseNumber() : ''}`;
   if (tiles.dataset.renderKey === key) {
     const selected = new Set(Object.values(state).flat());
     for (const button of tiles.children) {
-      const pressed = button.dataset.bg ? button.dataset.bg === state.background : selected.has(button.dataset.asset);
+      const pressed = button.dataset.pose ? Number(button.dataset.pose) === poseNumber()
+        : button.dataset.bg ? button.dataset.bg === state.background : selected.has(button.dataset.asset);
       setPressed(button, pressed);
       if (button.hasAttribute('data-pose-restricted')) button.disabled = !pressed;
     }
@@ -403,6 +565,7 @@ function showTiles() {
           .filter(
             (a) =>
               a.category === category &&
+              (category !== 'body' || a.tone === 'brown') &&
               (category !== 'clothing' || a.pose === poseNumber()) &&
               (filter === 'all' ||
                 category !== 'clothing' ||
@@ -727,6 +890,10 @@ async function start() {
 app.addEventListener('change', (e) => {
   if (!ready) return;
   if (e.target.id === 'eyeContrast') change((s) => (s.eyeContrast = e.target.value));
+  if (e.target.id === 'colorPiece') {
+    colorPiece = e.target.value;
+    showColors();
+  }
   if (e.target.id === 'format') {
     const label = `Download ${e.target.selectedOptions[0].textContent}`;
     $('#exportLabel').textContent = label;
@@ -744,6 +911,12 @@ app.addEventListener('click', async (e) => {
   if (!ready) return;
   let d = b.dataset;
   if (d.asset) select(find(d.asset));
+  if (d.pose && Number(d.pose) !== poseNumber()) {
+    const tone = find(state.body).tone;
+    select(assets.find((a) => a.category === 'body' && a.pose === Number(d.pose) && a.tone === tone));
+  }
+  if (d.paint) setColor(d.paint, d.color || '');
+  if (d.customPaint) openColorPicker(b);
   if (d.cat) {
     category = d.cat;
     filter = 'all';
@@ -821,17 +994,7 @@ app.addEventListener('click', async (e) => {
       if (exportDialog?.open) refreshExport();
       break;
     case 'random':
-      change((s) => {
-        let rand = (a) => a[Math.floor(Math.random() * a.length)];
-        let pose = find(s.body).pose;
-        delete s['full body'];
-        for (let k of ['tops', 'bottoms', 'hair', 'face'])
-          s[k] = rand(
-            assets.filter(
-              (a) => (a.category === k || a.subcategory === k) && (!a.pose || a.pose === pose)
-            )
-          )?.id;
-      });
+      change(shuffle);
       break;
     case 'plus':
       zoom = Math.min(3, zoom + 0.2);
