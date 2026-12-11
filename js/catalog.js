@@ -36,8 +36,9 @@ export const backdropArt = {
 };
 export const backdropLabel = name => name === 'transparent' ? 'Transparent' : name;
 export const backdropNames = Object.keys(backgrounds);
+export const artworkURL = path => globalThis.peepolPlugin?.artwork[path] ?? path;
 export const backdropPreview = name =>
-  `<span class="backdrop-sample${name === 'transparent' ? ' checkerboard' : ''}${backdropArt[name] ? ' illustrated' : ''}" style="--sample:${backgrounds[name] || '#fff'}" aria-hidden="true">${backdropArt[name] ? `<img src="${backdropArt[name]}" width="828" height="1296" loading="lazy" decoding="async" alt="">` : ''}</span>`;
+  `<span class="backdrop-sample${name === 'transparent' ? ' checkerboard' : ''}${backdropArt[name] ? ' illustrated' : ''}" style="--sample:${backgrounds[name] || '#fff'}" aria-hidden="true">${backdropArt[name] ? `<img src="${artworkURL(backdropArt[name])}" width="828" height="1296" loading="lazy" decoding="async" alt="">` : ''}</span>`;
 export const outerwear = (a) => /^clothes-tops-top[14]-/.test(a.id);
 export const thumb = (id) => `assets/thumbnails/${id}.webp`;
 export const cards = {

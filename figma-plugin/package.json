@@ -1,0 +1,12 @@
+{
+  "name": "peepol-figma-plugin",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.59.1"
+  }
+}

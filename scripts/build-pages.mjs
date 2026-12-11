@@ -1,4 +1,5 @@
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { icon } from '../js/icons.js';
 import {
   cards,
@@ -123,18 +124,19 @@ const initialTiles = assets
       `<button class="tile" data-asset="${a.id}" disabled><img src="${a.thumbnail}" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async" alt=""><span>${a.name}</span></button>`
   )
   .join('');
-const worktable = (home) => `<section class="hero" aria-label="Paper doll worktable">
+export const worktable = (home, figma = false) => `<section class="hero" aria-label="Paper doll worktable">
   ${home ? intro : ''}
   <div class="canvas-column"><div class="stage" id="stage">
-    <div class="tools toptools" inert>${tool('undo', 'Undo')}${tool('redo', 'Redo')}</div><div class="tools fullscreen" inert>${tool('fullscreen', 'Fullscreen')}</div>
-    <div class="tools side" inert>${cats.map((c) => `<button type="button" data-cat="${c}" aria-label="${labels[c]}" data-tip="${labels[c]}">${icon(c)}</button>`).join('')}</div>
+    <div class="tools toptools" inert>${tool('undo', 'Undo')}${tool('redo', 'Redo')}</div>${figma ? '' : `<div class="tools fullscreen" inert>${tool('fullscreen', 'Fullscreen')}</div>
+    <div class="tools side" inert>${cats.map((c) => `<button type="button" data-cat="${c}" aria-label="${labels[c]}" data-tip="${labels[c]}">${icon(c)}</button>`).join('')}</div>`}
     <img class="stage-image" src="${base.path}" width="828" height="1296" fetchpriority="high" alt="Plain paper doll preview">
     <canvas id="character" width="828" height="1296" aria-label="Character preview"></canvas><p id="stageStatus" role="status"></p>
     <div class="tools zoom" inert>${tool('plus', 'Zoom in')}${tool('minus', 'Zoom out')}${tool('fit', 'Fit to canvas')}</div>
   </div><div class="bar tone-bar" id="tones" inert>${toneSwatches(1, base.id)}</div></div>
-  <div class="wardrobe-column" inert><section class="panel" aria-label="Wardrobe"><div class="tabs" id="tabs">${wardrobeTabs}</div><div id="wardrobeControls"><div class="filters" id="filters">${wardrobeFilters}</div><label class="eye-control" hidden>Eye contrast <select id="eyeContrast"><option value="auto">Auto</option><option value="force-original">Original</option><option value="lighter">Lighter</option></select></label><p class="fit-note" id="fitNote" hidden></p><div id="pieceColors" hidden></div></div><div class="tiles" id="tiles">${initialTiles}</div></section>
-    <div class="bar export-bar"><button class="primary" data-action="open-export" aria-haspopup="dialog">${icon('download')} <span id="exportLabel">Download PNG</span></button><button class="save-button" data-action="save" aria-haspopup="dialog">${icon('save')} Save Set</button></div>
-  </div>
+  <div class="wardrobe-column" inert><section class="panel" aria-label="Wardrobe"><div class="tabs" id="tabs">${figma ? `<button type="button" data-cat="body" aria-pressed="false">${icon('body')}<span>Poses</span></button>` : ''}${wardrobeTabs}${figma ? `<button type="button" data-cat="backgrounds" aria-pressed="false">${icon('backgrounds')}<span>Backgrounds</span></button>` : ''}</div><div id="wardrobeControls"><div class="filters" id="filters">${wardrobeFilters}</div><label class="eye-control" hidden>Eye contrast <select id="eyeContrast"><option value="auto">Auto</option><option value="force-original">Original</option><option value="lighter">Lighter</option></select></label><p class="fit-note" id="fitNote" hidden></p><div id="pieceColors" hidden></div></div><div class="tiles" id="tiles">${initialTiles}</div></section>${figma ? '' : `
+    <div class="bar export-bar"><button class="primary" data-action="open-export" aria-haspopup="dialog">${icon('download')} <span id="exportLabel">Download PNG</span></button><button class="save-button" data-action="save" aria-haspopup="dialog">${icon('save')} Save Set</button></div>`}
+  </div>${figma ? `
+  <div class="bar export-bar figma-export" inert><label><input type="checkbox" id="includeBackground" disabled> Include background</label><button type="button" data-action="reset">Reset doll</button><button type="button" class="primary" data-action="insert-figma">Add to Figma</button></div>` : ''}
   <dialog id="colorDialog" class="export-dialog color-dialog" aria-labelledby="colorTitle" aria-describedby="colorIntro">
     <h2 id="colorTitle">Custom color</h2>
     <p id="colorIntro">Drag the sliders to see the color on your character.</p>
@@ -150,7 +152,7 @@ const worktable = (home) => `<section class="hero" aria-label="Paper doll workta
       </div>
       <div class="color-footer"><button type="button" id="cancelColor">Cancel</button><button type="submit" class="primary" id="applyColor">Apply color</button></div>
     </form>
-  </dialog>
+  </dialog>${figma ? '' : `
   <dialog id="exportDialog" class="export-dialog" aria-labelledby="exportTitle" aria-describedby="exportIntro">
     <form method="dialog"><button class="export-close" autofocus aria-label="Close export preview">${icon('close')}</button></form>
     <h2 id="exportTitle">Take your Peepol home</h2>
@@ -168,7 +170,7 @@ const worktable = (home) => `<section class="hero" aria-label="Paper doll workta
         <div class="export-edit"><button data-action="json">Save JSON</button><button data-action="reset">Reset character</button></div>
       </div>
     </div>
-  </dialog>
+  </dialog>`}
 </section>`;
 const browse = `<section class="browse"><div class="section-title"><h2>Browse Components ${icon('spark')}</h2><a href="components.html">View all ${icon('arrow')}</a></div><div class="categories">${categoryCards()}</div></section>`;
 const content = {
@@ -234,7 +236,8 @@ const opening = `<dialog class="opening" id="opening" aria-label="Opening Peepol
       addEventListener('pagehide', () => opening.close(), { once: true });
     }
   </script>`;
-for (const [page, [title, copy]] of Object.entries(pages)) {
+const invokedDirectly = process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url;
+for (const [page, [title, copy]] of invokedDirectly ? Object.entries(pages) : []) {
   const link = (key, label, main = false) =>
     `<a href="${key}.html"${key === page ? ' aria-current="page"' : ''}>${main && key === page ? '<span class="nav-blob" aria-hidden="true"></span>' : ''}${label}</a>`;
   const markup = `<!doctype html>
@@ -298,14 +301,14 @@ for (const [page, [title, copy]] of Object.entries(pages)) {
 }
 
 const robots = 'User-agent: *\nAllow: /\n';
-if (!check && site) {
+if (invokedDirectly && !check && site) {
   const urls = Object.keys(pages).filter((page) => !privateViews.has(page));
   writeFileSync(file('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((page) => `  <url><loc>${site.origin}${pagePath(page)}</loc></url>`).join('\n')}
 </urlset>\n`);
   writeFileSync(file('robots.txt'), `${robots}\nSitemap: ${site.origin}/sitemap.xml\n`);
-} else if (!check) {
+} else if (invokedDirectly && !check) {
   writeFileSync(file('robots.txt'), robots);
   rmSync(file('sitemap.xml'), { force: true });
 }

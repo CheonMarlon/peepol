@@ -32,6 +32,10 @@ Open [localhost:8000](http://localhost:8000). The site is static; no dependency 
 
 Run `node scripts/build-pages.mjs --check` to verify the checked-in HTML matches the template.
 
+## Figma plugin
+
+See [Peepol Studio for Figma](figma-plugin/README.md) for build and Figma Desktop import instructions. The plugin uses the same public artwork and Studio controls, and inserts a PNG into your Figma Design file.
+
 ## Deploy to Vercel
 
 1. Import the repository and deploy from the project root. `vercel.json` runs the page generator and serves the static site.

@@ -1,0 +1,10 @@
+{
+  "name": "Peepol Studio",
+  "id": "000000000000000000",
+  "api": "1.0.0",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] },
+  "main": "code.js",
+  "ui": "dist/ui.html"
+}

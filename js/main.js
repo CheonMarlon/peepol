@@ -9,11 +9,13 @@ import {
   backdropPreview,
   backdropLabel,
   backdropNames,
+  artworkURL,
   filters,
   outerwear,
   toneSwatches,
 } from './catalog.js';
 import './navigation.js';
+const plugin = globalThis.peepolPlugin;
 const app = document.querySelector('#app'),
   page = location.pathname.split('/').pop().split('.')[0] || 'index';
 const $ = (s) => document.querySelector(s),
@@ -102,12 +104,13 @@ function change(fn) {
   update();
 }
 function update() {
-  persist(state);
+  if (!plugin) persist(state);
   if ($('#character')) {
     draw();
     warmUpcomingLayers();
     showTiles();
     showTones();
+    if (plugin) $('#includeBackground').disabled = state.background === 'transparent';
     $('[data-action="undo"]').disabled = !past.length;
     $('[data-action="redo"]').disabled = !future.length;
   }
@@ -193,7 +196,7 @@ function image(a, priority = 'auto') {
           cache.delete(a.id);
           rej(Error(`Could not load ${a.id}`));
         };
-        i.src = a.path;
+      i.src = artworkURL(a.path);
       })
     );
   return cache.get(a.id);
@@ -392,13 +395,13 @@ const poseNumber = () => find(state.body).pose;
 function tile(a) {
   if (a.category === 'body') {
     const pressed = a.pose === poseNumber();
-    return `<button class="tile${pressed ? ' active' : ''}" data-pose="${a.pose}" aria-pressed="${pressed}"><img loading="lazy" decoding="async" src="${a.thumbnail}" alt=""><span>Pose ${a.pose}</span></button>`;
+    return `<button class="tile${pressed ? ' active' : ''}" data-pose="${a.pose}" aria-pressed="${pressed}"><img loading="lazy" decoding="async" src="${artworkURL(a.thumbnail)}" alt=""><span>Pose ${a.pose}</span></button>`;
   }
   const selected = Object.values(state).flat().includes(a.id);
   const poseOneOnly = a.category === 'accessories' && !layerOffset(a, poseNumber());
   const hint = poseOneOnly ? 'Pose 1 only' : '';
   const label = hint ? `${a.name} · ${hint}` : a.name;
-  return `<button class="tile${selected ? ' active' : ''}" data-asset="${a.id}" aria-label="${esc(label)}" aria-pressed="${selected}" ${poseOneOnly ? `data-pose-restricted ${selected ? '' : 'disabled'}` : ''} title="${esc(label)}"><img loading="lazy" decoding="async" src="${a.thumbnail}" alt=""><span>${esc(a.name)}${hint ? `<small>${hint}</small>` : ''}</span></button>`;
+  return `<button class="tile${selected ? ' active' : ''}" data-asset="${a.id}" aria-label="${esc(label)}" aria-pressed="${selected}" ${poseOneOnly ? `data-pose-restricted ${selected ? '' : 'disabled'}` : ''} title="${esc(label)}"><img loading="lazy" decoding="async" src="${artworkURL(a.thumbnail)}" alt=""><span>${esc(a.name)}${hint ? `<small>${hint}</small>` : ''}</span></button>`;
 }
 function setPressed(button, pressed) {
   button.classList.toggle('active', pressed);
@@ -515,6 +518,11 @@ function openColorPicker(button) {
     event.preventDefault();
     dialog.close();
     if (draft !== null) setColor(key, draft);
+  };
+  // The plugin iframe can disallow native form submission.
+  if (plugin) apply.onclick = (event) => {
+    if (form.reportValidity()) form.onsubmit(event);
+    else event.preventDefault();
   };
   dialog.onclose = () => { version++; cancelAnimationFrame(frame); };
   dialog.showModal();
@@ -865,12 +873,13 @@ function showBackdropState() {
 let ready = false;
 async function start() {
   try {
-    if (page !== 'backgrounds') {
+    if (plugin) assets = plugin.assets;
+    else if (page !== 'backgrounds') {
       const response = await fetch('data/assets.json');
       if (!response.ok) throw Error('Artwork list unavailable');
       assets = await response.json();
     }
-    restore();
+    if (!plugin) restore();
     ready = true;
     if ($('#character')) await studio();
     else if (page === 'components') library();
@@ -972,6 +981,20 @@ app.addEventListener('click', async (e) => {
     }
   }
   switch (d.action) {
+    case 'insert-figma':
+      if (plugin) {
+        b.disabled = true;
+        try {
+          const canvas = await compose(state, $('#includeBackground').checked);
+          await plugin.insert(canvas);
+          notice('Peepol added to Figma.');
+        } catch {
+          notice('Could not add your Peepol. Please try again.');
+        } finally {
+          b.disabled = false;
+        }
+      }
+      break;
     case 'undo':
       if (past.length) {
         future.push(state);

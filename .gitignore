@@ -1,6 +1,7 @@
 # Keep the public README and licenses; leave project notes local.
 *.md
 !/README.md
+!/figma-plugin/README.md
 !LICENSE*.md
 !*-LICENSE.md
 
@@ -16,3 +17,10 @@ __pycache__/
 .DS_Store
 Thumbs.db
 /sitemap.xml
+
+# Generated Figma plugin bundle (rebuild with npm run build in figma-plugin/).
+/figma-plugin/dist/
+
+# Local Figma exports and paid wardrobe files.
+*.fig
+/premium/
