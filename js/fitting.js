@@ -1,5 +1,5 @@
 const head = { 3: [-27, -2], 5: [-5, 394] };
-const arm = new Set(['accessories-bracelet', 'accessories-arm-crystal']);
+const arm = new Set(['accessories-bracelet', 'accessories-arm-crystal', 'accessories-goth-bracelet']);
 
 export function clothingVariant(assets, asset, pose) {
   const id = asset.id.replace(/-p\d+-/, `-p${pose}-`);
@@ -11,7 +11,7 @@ export function layerOffset(asset, pose) {
     // Both arms are painted into one layer, fitted to Pose 1's arm angles.
     return pose === 1 ? [0, 0] : null;
   }
-  if (pose === 3 && ['accessories-choker', 'accessories-scarf'].includes(asset.id))
+  if (pose === 3 && ['accessories-choker', 'accessories-scarf', 'accessories-necklace'].includes(asset.id))
     return [-20, -4];
   return ['face', 'hair', 'accessories'].includes(asset.category) ? head[pose] || [0, 0] : [0, 0];
 }
@@ -26,6 +26,9 @@ export function frameCrop(frame, pose) {
 
 // Original PNG coordinates, excluding brows, mouth, blush, and falling tears.
 const eyeRects = {
+  'classic-makeup': [[364, 181, 26, 40], [421, 182, 27, 40]],
+  'light-makeup': [[357, 186, 32, 35], [421, 187, 32, 35]],
+  'goth-makeup': [[360, 182, 28, 42], [421, 183, 29, 40]],
   blush: [
     [367, 184, 21, 36],
     [418, 186, 31, 34],

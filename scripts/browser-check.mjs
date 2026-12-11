@@ -56,7 +56,7 @@ try {
   assert(!(await page.locator('#navDrawer').isVisible()));
   await page.locator('input[name=q]').fill('bracelet');
   await page.locator('input[name=q]').press('Enter');
-  await wait(() => document.querySelector('#resultCount')?.textContent === '1 illustration');
+  await wait(() => document.querySelector('#resultCount')?.textContent === '2 illustrations');
   await wait(() => document.querySelector('#library img')?.naturalWidth > 0);
 
   await go('studio');

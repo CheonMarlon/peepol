@@ -154,14 +154,14 @@ function shuffle(s) {
   s.hair = rand(pieces('hair')).id;
   s.face = rand(pieces('face')).id;
   const accent = rand([null, ...pieces('accessories').filter((a) =>
-    /^accessories-(glasses-|earrings|freckles)/.test(a.id))]);
+    /^accessories-(glasses-|earrings|freckles|necklace)/.test(a.id))]);
   s.accessories = accent ? [accent.id] : [];
   delete s.tops;
   delete s.bottoms;
   delete s['full body'];
   const top = rand(pieces('clothing', 'tops'));
   // Pair separates that fit together, including on the seated pose.
-  const matches = { top1: [1, 3, 5], top2: [2, 4], top3: [1, 3, 5], top4: [1, 2, 4, 5], top5: [1, 3, 5], top6: [2, 4] };
+  const matches = { top1: [1, 3, 5], top2: [2, 4], top3: [1, 3, 5], top4: [1, 2, 4, 5], top5: [1, 3, 5], top6: [2, 4], top7: [6], top8: [7], top9: [7], top10: [6] };
   const bottom = rand(pieces('clothing', 'bottoms').filter((a) =>
     matches[styleKey(top)]?.some((n) => styleKey(a) === `bottom${n}`)));
   if (bottom && Math.random() < 0.65) {
@@ -536,7 +536,7 @@ function showTiles() {
   $('#eyeContrast').parentElement.hidden = category !== 'face';
   $('#eyeContrast').value = ['lighter', 'force-original'].includes(state.eyeContrast) ? state.eyeContrast : 'auto';
   $('#fitNote').hidden = category !== 'accessories' || poseNumber() === 1;
-  $('#fitNote').textContent = 'Bracelet and Arm Crystal fit Pose 1 only.';
+  $('#fitNote').textContent = 'Bracelet, Goth Bracelet and Arm Crystal fit Pose 1 only.';
   showColors();
   const key = `${category}/${filter}/${['clothing', 'accessories'].includes(category) ? poseNumber() : ''}`;
   if (tiles.dataset.renderKey === key) {

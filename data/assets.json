@@ -2011,5 +2011,936 @@
     "height": 1296,
     "bounds": [254, 47, 559, 295],
     "source": "AVATAR/HAIRSTYLES /HAIR9.png"
+  },
+  {
+    "id": "accessories-goth-bracelet",
+    "path": "assets/original/accessories/goth-bracelet.png",
+    "thumbnail": "assets/thumbnails/accessories-goth-bracelet.webp",
+    "name": "Goth Bracelet",
+    "category": "accessories",
+    "subcategory": "accessories",
+    "pose": null,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      198,
+      515,
+      598,
+      590
+    ],
+    "source": "UPDATE2/ACCESSORIES /GOTH BRACELET.png"
+  },
+  {
+    "id": "accessories-necklace",
+    "path": "assets/original/accessories/necklace.png",
+    "thumbnail": "assets/thumbnails/accessories-necklace.webp",
+    "name": "Necklace",
+    "category": "accessories",
+    "subcategory": "accessories",
+    "pose": null,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      376,
+      293,
+      436,
+      377
+    ],
+    "source": "UPDATE2/ACCESSORIES /NECKLACE.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom6-p1-bottom6",
+    "path": "assets/original/clothes/bottoms/bottom6/p1-bottom6.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom6-p1-bottom6.webp",
+    "name": "P1 Bottom6",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 1,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      292,
+      526,
+      525,
+      1159
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM6/P1 BOTTOM6.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom6-p2-bottom6",
+    "path": "assets/original/clothes/bottoms/bottom6/p2-bottom6.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom6-p2-bottom6.webp",
+    "name": "P2 Bottom6",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 2,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      292,
+      526,
+      524,
+      1166
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM6/P2 BOTTOM6.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom6-p3-bottom6",
+    "path": "assets/original/clothes/bottoms/bottom6/p3-bottom6.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom6-p3-bottom6.webp",
+    "name": "P3 Bottom6",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 3,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      292,
+      526,
+      525,
+      1160
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM6/P3 BOTTOM6.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom6-p4-bottom6",
+    "path": "assets/original/clothes/bottoms/bottom6/p4-bottom6.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom6-p4-bottom6.webp",
+    "name": "P4 Bottom6",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 4,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      231,
+      527,
+      619,
+      1159
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM6/P4 BOTTOM6.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom6-p5-bottom6",
+    "path": "assets/original/clothes/bottoms/bottom6/p5-bottom6.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom6-p5-bottom6.webp",
+    "name": "P5 Bottom6",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 5,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      278,
+      793,
+      535,
+      1159
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM6/P5 BOTTOM6.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom6-p6-bottom6",
+    "path": "assets/original/clothes/bottoms/bottom6/p6-bottom6.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom6-p6-bottom6.webp",
+    "name": "P6 Bottom6",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 6,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      271,
+      523,
+      613,
+      1159
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM6/P6 BOTTOM6.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom7-p1-bottom7",
+    "path": "assets/original/clothes/bottoms/bottom7/p1-bottom7.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom7-p1-bottom7.webp",
+    "name": "P1 Bottom7",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 1,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      276,
+      505,
+      532,
+      1161
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM7/P1 BOTTOM7.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom7-p2-bottom7",
+    "path": "assets/original/clothes/bottoms/bottom7/p2-bottom7.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom7-p2-bottom7.webp",
+    "name": "P2 Bottom7",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 2,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      293,
+      518,
+      520,
+      1238
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM7/P2 BOTTOM7.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom7-p3-bottom7",
+    "path": "assets/original/clothes/bottoms/bottom7/p3-bottom7.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom7-p3-bottom7.webp",
+    "name": "P3 Bottom7",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 3,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      276,
+      504,
+      532,
+      1158
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM7/P3 BOTTOM7.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom7-p4-bottom7",
+    "path": "assets/original/clothes/bottoms/bottom7/p4-bottom7.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom7-p4-bottom7.webp",
+    "name": "P4 Bottom7",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 4,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      228,
+      505,
+      620,
+      1162
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM7/P4 BOTTOM7.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom7-p5-bottom7",
+    "path": "assets/original/clothes/bottoms/bottom7/p5-bottom7.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom7-p5-bottom7.webp",
+    "name": "P5 Bottom7",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 5,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      272,
+      828,
+      533,
+      1158
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM7/P5 BOTTOM7.png"
+  },
+  {
+    "id": "clothes-bottoms-bottom7-p6-bottom7",
+    "path": "assets/original/clothes/bottoms/bottom7/p6-bottom7.png",
+    "thumbnail": "assets/thumbnails/clothes-bottoms-bottom7-p6-bottom7.webp",
+    "name": "P6 Bottom7",
+    "category": "clothing",
+    "subcategory": "bottoms",
+    "pose": 6,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      276,
+      503,
+      602,
+      1154
+    ],
+    "source": "UPDATE2/BOTTOMS/BOTTOM7/P6 BOTTOM7.png"
+  },
+  {
+    "id": "clothes-full-body-cloth5-p1-cloth5",
+    "path": "assets/original/clothes/full-body/cloth5/p1-cloth5.png",
+    "thumbnail": "assets/thumbnails/clothes-full-body-cloth5-p1-cloth5.webp",
+    "name": "P1 Cloth5",
+    "category": "clothing",
+    "subcategory": "full body",
+    "pose": 1,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      290,
+      297,
+      535,
+      1174
+    ],
+    "source": "UPDATE2/FULL DRESS/CLOTH5/P1 CLOTH5.png"
+  },
+  {
+    "id": "clothes-full-body-cloth5-p2-cloth5",
+    "path": "assets/original/clothes/full-body/cloth5/p2-cloth5.png",
+    "thumbnail": "assets/thumbnails/clothes-full-body-cloth5-p2-cloth5.webp",
+    "name": "P2 Cloth5",
+    "category": "clothing",
+    "subcategory": "full body",
+    "pose": 2,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      290,
+      297,
+      535,
+      1177
+    ],
+    "source": "UPDATE2/FULL DRESS/CLOTH5/P2 CLOTH5.png"
+  },
+  {
+    "id": "clothes-full-body-cloth5-p3-cloth5",
+    "path": "assets/original/clothes/full-body/cloth5/p3-cloth5.png",
+    "thumbnail": "assets/thumbnails/clothes-full-body-cloth5-p3-cloth5.webp",
+    "name": "P3 Cloth5",
+    "category": "clothing",
+    "subcategory": "full body",
+    "pose": 3,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      290,
+      293,
+      535,
+      1161
+    ],
+    "source": "UPDATE2/FULL DRESS/CLOTH5/P3 CLOTH5.png"
+  },
+  {
+    "id": "clothes-full-body-cloth5-p4-cloth5",
+    "path": "assets/original/clothes/full-body/cloth5/p4-cloth5.png",
+    "thumbnail": "assets/thumbnails/clothes-full-body-cloth5-p4-cloth5.webp",
+    "name": "P4 Cloth5",
+    "category": "clothing",
+    "subcategory": "full body",
+    "pose": 4,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      262,
+      691,
+      545,
+      1174
+    ],
+    "source": "UPDATE2/FULL DRESS/CLOTH5/P4 CLOTH5.png"
+  },
+  {
+    "id": "clothes-full-body-cloth5-p5-cloth5",
+    "path": "assets/original/clothes/full-body/cloth5/p5-cloth5.png",
+    "thumbnail": "assets/thumbnails/clothes-full-body-cloth5-p5-cloth5.webp",
+    "name": "P5 Cloth5",
+    "category": "clothing",
+    "subcategory": "full body",
+    "pose": 5,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      236,
+      297,
+      619,
+      1165
+    ],
+    "source": "UPDATE2/FULL DRESS/CLOTH5/P5 CLOTH5.png"
+  },
+  {
+    "id": "clothes-full-body-cloth5-p6-cloth5",
+    "path": "assets/original/clothes/full-body/cloth5/p6-cloth5.png",
+    "thumbnail": "assets/thumbnails/clothes-full-body-cloth5-p6-cloth5.webp",
+    "name": "P6 Cloth5",
+    "category": "clothing",
+    "subcategory": "full body",
+    "pose": 6,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      276,
+      297,
+      591,
+      1163
+    ],
+    "source": "UPDATE2/FULL DRESS/CLOTH5/P6 CLOTH5.png"
+  },
+  {
+    "id": "clothes-tops-top7-p1-top7",
+    "path": "assets/original/clothes/tops/top7/p1-top7.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top7-p1-top7.webp",
+    "name": "P1 Top7",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 1,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      289,
+      291,
+      595,
+      547
+    ],
+    "source": "UPDATE2/TOPS/TOP7/P1 TOP7.png"
+  },
+  {
+    "id": "clothes-tops-top7-p2-top7",
+    "path": "assets/original/clothes/tops/top7/p2-top7.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top7-p2-top7.webp",
+    "name": "P2 Top7",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 2,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      289,
+      291,
+      595,
+      547
+    ],
+    "source": "UPDATE2/TOPS/TOP7/P2 TOP7.png"
+  },
+  {
+    "id": "clothes-tops-top7-p3-top7",
+    "path": "assets/original/clothes/tops/top7/p3-top7.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top7-p3-top7.webp",
+    "name": "P3 Top7",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 3,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      273,
+      285,
+      595,
+      546
+    ],
+    "source": "UPDATE2/TOPS/TOP7/P3 TOP7.png"
+  },
+  {
+    "id": "clothes-tops-top7-p4-top7",
+    "path": "assets/original/clothes/tops/top7/p4-top7.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top7-p4-top7.webp",
+    "name": "P4 Top7",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 4,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      289,
+      291,
+      595,
+      547
+    ],
+    "source": "UPDATE2/TOPS/TOP7/P4 TOP7.png"
+  },
+  {
+    "id": "clothes-tops-top7-p5-top7",
+    "path": "assets/original/clothes/tops/top7/p5-top7.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top7-p5-top7.webp",
+    "name": "P5 Top7",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 5,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      282,
+      685,
+      589,
+      908
+    ],
+    "source": "UPDATE2/TOPS/TOP7/P5 TOP7.png"
+  },
+  {
+    "id": "clothes-tops-top7-p6-top7",
+    "path": "assets/original/clothes/tops/top7/p6-top7.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top7-p6-top7.webp",
+    "name": "P6 Top7",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 6,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      278,
+      289,
+      595,
+      548
+    ],
+    "source": "UPDATE2/TOPS/TOP7/P6 TOP7.png"
+  },
+  {
+    "id": "clothes-tops-top8-p1-top8",
+    "path": "assets/original/clothes/tops/top8/p1-top8.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top8-p1-top8.webp",
+    "name": "P1 Top8",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 1,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      333,
+      289,
+      482,
+      539
+    ],
+    "source": "UPDATE2/TOPS/TOP8/P1 TOP8.png"
+  },
+  {
+    "id": "clothes-tops-top8-p2-top8",
+    "path": "assets/original/clothes/tops/top8/p2-top8.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top8-p2-top8.webp",
+    "name": "P2 Top8",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 2,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      333,
+      289,
+      482,
+      539
+    ],
+    "source": "UPDATE2/TOPS/TOP8/P2 TOP8.png"
+  },
+  {
+    "id": "clothes-tops-top8-p3-top8",
+    "path": "assets/original/clothes/tops/top8/p3-top8.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top8-p3-top8.webp",
+    "name": "P3 Top8",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 3,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      318,
+      286,
+      476,
+      538
+    ],
+    "source": "UPDATE2/TOPS/TOP8/P3 TOP8.png"
+  },
+  {
+    "id": "clothes-tops-top8-p4-top8",
+    "path": "assets/original/clothes/tops/top8/p4-top8.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top8-p4-top8.webp",
+    "name": "P4 Top8",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 4,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      333,
+      289,
+      482,
+      539
+    ],
+    "source": "UPDATE2/TOPS/TOP8/P4 TOP8.png"
+  },
+  {
+    "id": "clothes-tops-top8-p5-top8",
+    "path": "assets/original/clothes/tops/top8/p5-top8.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top8-p5-top8.webp",
+    "name": "P5 Top8",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 5,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      327,
+      680,
+      476,
+      904
+    ],
+    "source": "UPDATE2/TOPS/TOP8/P5 TOP8.png"
+  },
+  {
+    "id": "clothes-tops-top8-p6-top8",
+    "path": "assets/original/clothes/tops/top8/p6-top8.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top8-p6-top8.webp",
+    "name": "P6 Top8",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 6,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      319,
+      288,
+      485,
+      547
+    ],
+    "source": "UPDATE2/TOPS/TOP8/P6 TOP8.png"
+  },
+  {
+    "id": "clothes-tops-top9-p1-top9",
+    "path": "assets/original/clothes/tops/top9/p1-top9.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top9-p1-top9.webp",
+    "name": "P1 Top9",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 1,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      278,
+      279,
+      532,
+      584
+    ],
+    "source": "UPDATE2/TOPS/TOP9/P1 TOP9.png"
+  },
+  {
+    "id": "clothes-tops-top9-p2-top9",
+    "path": "assets/original/clothes/tops/top9/p2-top9.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top9-p2-top9.webp",
+    "name": "P2 Top9",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 2,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      278,
+      279,
+      532,
+      584
+    ],
+    "source": "UPDATE2/TOPS/TOP9/P2 TOP9.png"
+  },
+  {
+    "id": "clothes-tops-top9-p3-top9",
+    "path": "assets/original/clothes/tops/top9/p3-top9.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top9-p3-top9.webp",
+    "name": "P3 Top9",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 3,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      264,
+      275,
+      521,
+      584
+    ],
+    "source": "UPDATE2/TOPS/TOP9/P3 TOP9.png"
+  },
+  {
+    "id": "clothes-tops-top9-p4-top9",
+    "path": "assets/original/clothes/tops/top9/p4-top9.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top9-p4-top9.webp",
+    "name": "P4 Top9",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 4,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      278,
+      279,
+      534,
+      584
+    ],
+    "source": "UPDATE2/TOPS/TOP9/P4 TOP9.png"
+  },
+  {
+    "id": "clothes-tops-top9-p5-top9",
+    "path": "assets/original/clothes/tops/top9/p5-top9.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top9-p5-top9.webp",
+    "name": "P5 Top9",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 5,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      274,
+      676,
+      529,
+      904
+    ],
+    "source": "UPDATE2/TOPS/TOP9/P5 TOP9.png"
+  },
+  {
+    "id": "clothes-tops-top9-p6-top9",
+    "path": "assets/original/clothes/tops/top9/p6-top9.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top9-p6-top9.webp",
+    "name": "P6 Top9",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 6,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      265,
+      243,
+      539,
+      586
+    ],
+    "source": "UPDATE2/TOPS/TOP9/P6 TOP9.png"
+  },
+  {
+    "id": "clothes-tops-top10-p1-top10",
+    "path": "assets/original/clothes/tops/top10/p1-top10.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top10-p1-top10.webp",
+    "name": "P1 Top10",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 1,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      331,
+      297,
+      482,
+      538
+    ],
+    "source": "UPDATE2/TOPS/TOP10/P1 TOP10.png"
+  },
+  {
+    "id": "clothes-tops-top10-p2-top10",
+    "path": "assets/original/clothes/tops/top10/p2-top10.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top10-p2-top10.webp",
+    "name": "P2 Top10",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 2,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      331,
+      297,
+      482,
+      538
+    ],
+    "source": "UPDATE2/TOPS/TOP10/P2 TOP10.png"
+  },
+  {
+    "id": "clothes-tops-top10-p3-top10",
+    "path": "assets/original/clothes/tops/top10/p3-top10.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top10-p3-top10.webp",
+    "name": "P3 Top10",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 3,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      318,
+      294,
+      475,
+      542
+    ],
+    "source": "UPDATE2/TOPS/TOP10/P3 TOP10.png"
+  },
+  {
+    "id": "clothes-tops-top10-p4-top10",
+    "path": "assets/original/clothes/tops/top10/p4-top10.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top10-p4-top10.webp",
+    "name": "P4 Top10",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 4,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      331,
+      297,
+      482,
+      538
+    ],
+    "source": "UPDATE2/TOPS/TOP10/P4 TOP10.png"
+  },
+  {
+    "id": "clothes-tops-top10-p5-top10",
+    "path": "assets/original/clothes/tops/top10/p5-top10.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top10-p5-top10.webp",
+    "name": "P5 Top10",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 5,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      326,
+      691,
+      478,
+      907
+    ],
+    "source": "UPDATE2/TOPS/TOP10/P5 TOP10.png"
+  },
+  {
+    "id": "clothes-tops-top10-p6-top10",
+    "path": "assets/original/clothes/tops/top10/p6-top10.png",
+    "thumbnail": "assets/thumbnails/clothes-tops-top10-p6-top10.webp",
+    "name": "P6 Top10",
+    "category": "clothing",
+    "subcategory": "tops",
+    "pose": 6,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      321,
+      297,
+      485,
+      544
+    ],
+    "source": "UPDATE2/TOPS/TOP10/P6 TOP10.png"
+  },
+  {
+    "id": "face-emotion-classic-makeup",
+    "path": "assets/original/face-emotion/classic-makeup.png",
+    "thumbnail": "assets/thumbnails/face-emotion-classic-makeup.webp",
+    "name": "Classic Makeup",
+    "category": "face",
+    "subcategory": "face",
+    "pose": null,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      346,
+      158,
+      461,
+      261
+    ],
+    "source": "UPDATE2/FACE MAKEUP/CLASSIC MAKEUP.png"
+  },
+  {
+    "id": "face-emotion-goth-makeup",
+    "path": "assets/original/face-emotion/goth-makeup.png",
+    "thumbnail": "assets/thumbnails/face-emotion-goth-makeup.webp",
+    "name": "Goth Makeup",
+    "category": "face",
+    "subcategory": "face",
+    "pose": null,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      339,
+      81,
+      487,
+      281
+    ],
+    "source": "UPDATE2/FACE MAKEUP/GOTH MAKEUP.png"
+  },
+  {
+    "id": "face-emotion-light-makeup",
+    "path": "assets/original/face-emotion/light-makeup.png",
+    "thumbnail": "assets/thumbnails/face-emotion-light-makeup.webp",
+    "name": "Light Makeup",
+    "category": "face",
+    "subcategory": "face",
+    "pose": null,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      356,
+      156,
+      457,
+      265
+    ],
+    "source": "UPDATE2/FACE MAKEUP/LIGHT MAKEUP.png"
+  },
+  {
+    "id": "hairstyles-hair17",
+    "path": "assets/original/hairstyles/hair17.png",
+    "thumbnail": "assets/thumbnails/hairstyles-hair17.webp",
+    "name": "Hair 17",
+    "category": "hair",
+    "subcategory": "hair",
+    "pose": null,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      284,
+      33,
+      527,
+      340
+    ],
+    "source": "UPDATE2/HAIR/HAIR17.png"
+  },
+  {
+    "id": "hairstyles-hair18",
+    "path": "assets/original/hairstyles/hair18.png",
+    "thumbnail": "assets/thumbnails/hairstyles-hair18.webp",
+    "name": "Hair 18",
+    "category": "hair",
+    "subcategory": "hair",
+    "pose": null,
+    "tone": null,
+    "width": 828,
+    "height": 1296,
+    "bounds": [
+      304,
+      53,
+      504,
+      350
+    ],
+    "source": "UPDATE2/HAIR/HAIR18.png"
   }
 ]

@@ -11,6 +11,10 @@
 - **Accessories → Bonnet:** A separate piece you can mix with the hairstyles and other accessories.
 - **Face → Eye contrast:** Auto matches facial ink to the Deep skin outline. Original and Lighter are available as overrides. This setting carries through to saved characters and exported images.
 
+### Update 2 artwork
+
+The catalog includes 49 additional PNG layers: Tops 7–10, Bottoms 6–7, Full Body 5 (six poses each), Hair 17–18, Classic/Light/Goth Makeup (complete face alternatives), Necklace, and Goth Bracelet. Clothing, hair, and compatible face/accessory layers can be selected in Studio and downloaded in Components. The new clothing and hair use selective color ramps; the Goth Bracelet is restricted to Pose 1 because it is drawn for that arm position.
+
 ## Run locally
 
 ```sh

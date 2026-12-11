@@ -6,13 +6,18 @@ const paints = {
   hair9: '4e3e35 43342b', hair10: 'd4ecfc 8eb6d1', hair11: '356188 153f64',
   hair12: 'fae7b2 d4be83', hair13: '2a3f3f', hair14: 'ca906e ab6e4a',
   hair15: 'b37a70', hair16: '90a08d 657462',
+  hair17: '4f373a 341e21', hair18: '7a2b2b 691717',
   top1: '365312 273c0d 4b662b', top2: '2597a9',
   top4: 'df933e b87125', top5: 'c4ca74 a1a53a 898d29', top6: 'fefaf7 dbe9e7',
+  top7: 'ecd5ee c69aca', top8: '4a4747 3b3434',
+  top9: '64241e 481b0d 371105', top10: '96cabe 70b2a2',
   bottom1: '494949 403f3f 393838', bottom2: 'f5d1ef daaad2 daa5d1',
   bottom3: '534d4d 4b4242', bottom4: 'f1ffe5 c8e2b1 97b778',
   bottom5: '1f81a2 1f6f8a 165a71 0f617c',
+  bottom6: '96cabe 70b2a2', bottom7: '7a2b2b 5f1919',
   cloth1: 'd0ebeb a5d2d2', cloth2: 'b8d8cc 9dc6b6',
   cloth3: 'ffe1fb cda9c8', cloth4: '41494e 2e373d 41494e 4b5357',
+  cloth5: 'd6e8ff a0badb 97b4d7',
 };
 
 export const styleKey = (asset) => asset?.id.split('-').pop();
