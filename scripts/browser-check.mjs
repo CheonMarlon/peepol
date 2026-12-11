@@ -200,6 +200,8 @@ try {
   await page.reload();
   await rgbAt('#character', ...shirtFill, originalShirt);
   await asset('clothes-bottoms-bottom4-p5-bottom4').click();
+  // The skirt should be visible where both garments overlap at the seated lap.
+  await rgbAt('#character', 394, 807, [241, 255, 229, 255]);
   await page.getByLabel('Piece to recolor').selectOption('top3');
   await page.getByText('Original school colors are locked.').waitFor();
   assert(!(await page.getByLabel('Custom Bottom 4 color').isVisible()));

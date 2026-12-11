@@ -229,7 +229,9 @@ function warmUpcomingLayers() {
 }
 async function compose(s = state, bg = true, target, isCurrent) {
   const pose = find(s.body)?.pose || 1;
-  const ids = [s.body, s.bottoms, s.tops, s['full body'], s.face, s.hair, ...(s.accessories || [])];
+  // On the seated pose, bottoms cover the top at the lap.
+  const separates = pose === 5 ? [s.tops, s.bottoms] : [s.bottoms, s.tops];
+  const ids = [s.body, ...separates, s['full body'], s.face, s.hair, ...(s.accessories || [])];
   const pending = ids
     .map(find)
     .filter(Boolean)
